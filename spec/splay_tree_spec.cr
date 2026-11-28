@@ -1,6 +1,160 @@
 require "./spec_helper"
 
+private struct DifferenceKey
+  getter value : Int32
+
+  def initialize(@value : Int32, @incomparable_to : Int32? = nil)
+  end
+
+  def <=>(other : self)
+    return if other.value == @incomparable_to
+    value - other.value
+  end
+end
+
 describe SplayTreeMap do
+  describe "Hash compatibility" do
+    it "accepts capacity hints with plain, proc, block, and default-value constructors" do
+      empty = SplayTreeMap(String, Int32).new(initial_capacity: 16)
+      empty.should be_empty
+      loader = ->(map : SplayTreeMap(String, Int32), key : String) { map[key] = key.size }
+      SplayTreeMap(String, Int32).new(loader)["abc"].should eq 3
+      SplayTreeMap(String, Int32).new(loader, initial_capacity: 16)["abc"].should eq 3
+      SplayTreeMap(String, Int32).new(16) { |_, key| key.size }["abc"].should eq 3
+      SplayTreeMap(String, Int32).new(initial_capacity: 16) { |_, key| key.size }["abc"].should eq 3
+      SplayTreeMap(String, Int32).new(42, 16)["absent"].should eq 42
+      SplayTreeMap(String, Int32).new(default_value: 42, initial_capacity: 16)["absent"].should eq 42
+    end
+
+    it "accepts a positional nil default with or without an initial capacity" do
+      SplayTreeMap(String, Int32?).new(nil)["absent"].should be_nil
+      SplayTreeMap(String, Int32?).new(nil, 16)["absent"].should be_nil
+      SplayTreeMap(String, Int32).new(nil, 42)["absent"].should eq 42
+    end
+
+    it "keeps the default handler when clearing, duplicating, or cloning" do
+      map = SplayTreeMap(String, Int32).new { |copy, key| copy[key] = key.size }
+      map["one"] = 1
+      duplicate = map.dup
+      clone = map.clone
+      duplicate["three"].should eq 5
+      clone["four"].should eq 4
+      map.keys.should eq ["one"]
+      map.clear.same?(map).should be_true
+      map.should be_empty
+      map["five"].should eq 4
+    end
+
+    it "handles foreign key types in indexed reads, membership, fetch, and deletion" do
+      map = SplayTreeMap(Int32, String?).new({1 => nil, 2 => "two"})
+      native = {1 => nil, 2 => "two"}
+      map["2"]?.should eq native["2"]?
+      map.has_key?("2").should eq native.has_key?("2")
+      map.fetch("2", "missing").should eq native.fetch("2", "missing")
+      map.fetch(1_i64) { "should not run" }.should be_nil
+      map[2_i64].should eq native[2_i64]
+      map.delete("2") { |key| "missing #{key}" }.should eq "missing 2"
+      map.delete(2_i64).should eq "two"
+      expect_raises(KeyError) { map["2"] }
+    end
+
+    it "rejects foreign keys before invoking a default block just like a Hash" do
+      map = SplayTreeMap(String, Int32).new { |_, _| 10 }
+      expect_raises(KeyError, "Invalid key type") { map[1] }
+      map[1]?.should be_nil
+      map.fetch(1, 11).should eq 11
+    end
+
+    it "accepts sets, ranges and one-pass enumerable key filters" do
+      source = {1 => "a", 2 => "b", 3 => "c", 4 => "d"}
+      map = SplayTreeMap.new(source)
+      map.select(Set{1, 4}).to_h.should eq source.select(Set{1, 4})
+      map.reject(2..3).to_h.should eq source.reject(2..3)
+      map.select!((2..3).each).same?(map).should be_true
+      map.to_h.should eq source.select([2, 3])
+      map.reject!(Set{2}).same?(map).should be_true
+      map.keys.should eq [3]
+      map.reject! { false }.same?(map).should be_true
+      map.select! { true }.same?(map).should be_true
+      map.select(map.each_key).to_h.should eq map.to_h
+      map.reject!(map.each_key).should be_empty
+    end
+
+    it "narrows compact's value type and returns self from compact! on no changes" do
+      map = SplayTreeMap(String, Bool?).new({"a" => false, "b" => nil})
+      compacted = map.compact
+      compacted.class.should eq SplayTreeMap(String, Bool)
+      compacted.to_h.should eq({"a" => false, "b" => nil}.compact)
+      map.compact!.same?(map).should be_true
+      map.compact!.same?(map).should be_true
+    end
+
+    it "passes incoming key and value types to a widening merge block" do
+      native = {1 => "one", 2 => "two"}
+      other = {1_i64 => 10, 3_i64 => 30}
+      map = SplayTreeMap.new(native)
+      resolver = ->(key : Int64, current : String, incoming : Int32) { "#{key}:#{current}:#{incoming}" }
+      expected = {1_i64 => "1:one:10", 2 => "two", 3_i64 => 30}
+      map.merge(other, &resolver).to_h.should eq expected
+      map.merge(SplayTreeMap.new(other), &resolver).to_h.should eq expected
+      strings = {1_i64 => "eins", 3_i64 => "drei"}
+      join = ->(key : Int64, current : String, incoming : String) { "#{key}:#{current}:#{incoming}" }
+      map.merge(strings, &join).to_h.should eq native.merge(strings, &join)
+      map.to_h.should eq native
+    end
+
+    it "merges distinct key types and keeps each type searchable" do
+      native = {"one" => 1, "two" => 2}
+      map = SplayTreeMap.new(native).merge({3 => "three", 4 => "four"})
+      map.to_h.should eq native.merge({3 => "three", 4 => "four"})
+      map["three"]?.should be_nil
+      map["one"].should eq 1
+      map[4].should eq "four"
+      map.delete("two").should eq 2
+      map.delete(3).should eq "three"
+    end
+
+    it "compares file-private types within a key union" do
+      map = SplayTreeMap(DifferenceKey | String, Int32).new
+      map[DifferenceKey.new(8)] = 8
+      map["middle"] = 0
+      map[DifferenceKey.new(2)] = 2
+      map[DifferenceKey.new(2)].should eq 2
+      map["middle"].should eq 0
+      map.delete(DifferenceKey.new(8)).should eq 8
+    end
+
+    it "compares subsets with hashes and equal maps with compatible value types" do
+      map = SplayTreeMap.new({1 => false})
+      map.should eq SplayTreeMap.new({1_i64 => false})
+      map.proper_subset_of?({1_i64 => false, 2_i64 => true}).should be_true
+      map.superset_of?({1 => false}).should be_true
+      map.proper_superset_of?({} of Int32 => Bool).should be_true
+      map.subset_of?({1 => true}).should be_false
+    end
+
+    it "retains distinct keys by identity across rehash, copies, and eviction" do
+      first = ["k", "ey"].join
+      second = ["ke", "y"].join
+      map = SplayTreeMap(String, Int32).new
+      map.compare_by_identity?.should be_false
+      map[first] = 1
+      map.compare_by_identity.same?(map).should be_true
+      map.compare_by_identity?.should be_true
+      map[second]?.should be_nil
+      map[second] = 2
+      map.rehash
+      map.size.should eq 2
+      map.dup[second].should eq 2
+      map.clone[first].should eq 1
+      map.to_h.compare_by_identity?.should be_true
+      map.to_h.size.should eq 2
+      map.transform_values { |value| value + 1 }.size.should eq 2
+      map.maxsize = 1
+      map.size.should eq 1
+    end
+  end
+
   it "creates a Splay Tree with the specified typing" do
     st = SplayTreeMap(String, String).new
     st.class.should eq SplayTreeMap(String, String)
@@ -12,6 +166,27 @@ describe SplayTreeMap do
 
     st.size.should eq 10
     st[{"5", "5"}].should eq "5"
+  end
+
+  it "uses the sign of the key comparison for insertion, lookup, and removal" do
+    st = SplayTreeMap(DifferenceKey, Int32).new
+    [50, 10, 30, 20, 40].each { |key| st[DifferenceKey.new(key)] = key }
+    st.keys.map(&.value).should eq [10, 20, 30, 40, 50]
+    st[DifferenceKey.new(10)].should eq 10
+    st.obtain(DifferenceKey.new(40)).should eq 40
+    st.delete(DifferenceKey.new(30)).should eq 30
+    st.keys.map(&.value).should eq [10, 20, 40, 50]
+  end
+
+  it "reassembles the tree after a comparison fails partway through a splay" do
+    st = SplayTreeMap(DifferenceKey, Int32).new
+    (1..6).each { |key| st[DifferenceKey.new(key)] = key }
+    expect_raises(ArgumentError, "keys must be comparable") do
+      st[DifferenceKey.new(-10, 1)]?
+    end
+    st.values.should eq [1, 2, 3, 4, 5, 6]
+    st.delete(DifferenceKey.new(2)).should eq 2
+    st.size.should eq 5
   end
 
   it "can create a tree with a default return value for a missing key" do
@@ -145,20 +320,35 @@ describe SplayTreeMap do
     st[11]?.should be_nil
   end
 
+  it "[]?; skips the default block for a missing key" do
+    st = SplayTreeMap(String, Int32).new { |map, key| map[key] = 7 }
+    st["missing"]?.should be_nil
+    st.should be_empty
+    st["missing"].should eq 7
+  end
+
+  it "put yields only for an absent key, including on the first insertion" do
+    st = SplayTreeMap(Int32, Bool?).new
+    st.put(1, false) { :inserted }.should eq :inserted
+    st.put(1, nil) { :inserted }.should be_false
+    st.put(1, true) { :inserted }.should be_nil
+    st[1].should be_true
+  end
+
   it "compact; can get a new tree with all nils removed" do
     stm = SplayTreeMap.new({"hello" => "world", "foo" => nil})
     res = stm.compact
     res.size.should eq 1
-    res["foo"]?.should eq nil
+    res["foo"]?.should be_nil
     res["hello"]?.should eq "world"
   end
 
   it "compact!; can remove all nils from this tree" do
     stm = SplayTreeMap.new({"hello" => "world", "foo" => nil})
     stm.compact!
-    stm["foo"]?.should eq nil
+    stm["foo"]?.should be_nil
     stm["hello"]?.should eq "world"
-    stm.compact!.should be_nil
+    stm.compact!.same?(stm).should be_true
   end
 
   it "delete; can delete an individual element" do
@@ -307,6 +497,20 @@ describe SplayTreeMap do
     st.first.should eq({0, 0})
   end
 
+  it "preserves iteration order when the block looks up values in the same map" do
+    st = SplayTreeMap.new({4 => "d", 1 => "a", 3 => "c", 2 => "b"})
+    st.to_a { |(key, _)| st[key] }.should eq ["a", "b", "c", "d"]
+    st.each_key.to_a.should eq [1, 2, 3, 4]
+    st.each_value.to_a.should eq ["a", "b", "c", "d"]
+  end
+
+  it "compares equal maps whose values support equality without ordering" do
+    left = SplayTreeMap.new({1 => false, 2 => true})
+    right = SplayTreeMap.new({2 => true, 1 => false})
+    left.should eq right
+    left.hash.should eq right.hash
+  end
+
   it "merge!; can merge key/value pairs from another structure that responds to #each" do
     a = [] of Int32
     h = {} of Int32 => Int32
@@ -453,6 +657,20 @@ describe SplayTreeMap do
     st.min(8).should eq 8
   end
 
+  it "finds bounds inside the nearer subtree of an adjacent child" do
+    floor_map = SplayTreeMap(Int32, Int32).new
+    [0, 2, 4, 6].each { |key| floor_map[key] = key }
+    floor_map[0]
+    floor_map.max(3).should eq 2
+    floor_map.max(-1).should be_nil
+
+    ceiling_map = SplayTreeMap(Int32, Int32).new
+    [6, 4, 2, 0].each { |key| ceiling_map[key] = key }
+    ceiling_map[6]
+    ceiling_map.min(3).should eq 4
+    ceiling_map.min(7).should be_nil
+  end
+
   it "reject; can create a new tree with select keys removed" do
     stm = SplayTreeMap.new({"a" => 100, "b" => 200, "c" => 300})
     res = stm.reject { |key, _val| key > "a" }
@@ -578,7 +796,7 @@ describe SplayTreeMap do
 
   it "to_s; can transform a SplayTreeMap into a String representation" do
     stm = SplayTreeMap.new({"foo" => "bar", "baz" => "qux"})
-    stm.to_s.should eq %({ "baz" => "qux", "foo" => "bar" })
+    stm.to_s.should eq %({"baz" => "qux", "foo" => "bar"})
   end
 
   it "transform; can transform both the keys and the values of a tree to new types" do
@@ -663,33 +881,109 @@ describe SplayTreeMap do
     a.sort.should eq log.sort
   end
 
-  it "can prune the least used elements from a tree" do
-    ins = {} of Int32 => Int32
+  it "prunes cold leaves on both sides without removing newly formed leaves" do
     st = SplayTreeMap(Int32, Int32).new
-    100000.times do
-      loop do
-        x = rand(10000000)
-        if !ins.has_key?(x)
-          ins[x] = x
-          st[x] = x
-          break
-        end
-      end
-    end
-
-    random_300 = ins.keys.shuffle![0..299]
-    top_100 = random_300[0..99]
-    intermediate_100 = random_300[100..199]
-    _regular_100 = random_300[200..299]
-
-    1000.times do
-      100.times { st[intermediate_100.sample(1).first] }
-      1000.times { st[top_100.sample(1).first] }
-    end
-
-    st.size.should eq 100000
+    [1, 3, 5, 4, 2, 6].each { |key| st[key] = key }
     st.prune
-    st.size.should be < 96000 # It should actually be around 90000, give or take, but because random numbers, may sometimes be higher.
+    st.was_pruned?.should be_false
+    st.size.should eq 6
+    st.prune
+    st.was_pruned?.should be_true
+    st.keys.should eq [2, 3, 5, 6]
+    st.prune
+    st.keys.should eq [3, 5, 6]
+  end
+
+  it "preserves a recently obtained leaf even though the lookup does not splay" do
+    st = SplayTreeMap.new({1 => 1, 2 => 2, 3 => 3})
+    st[1]
+    st.prune
+    st.obtain(3).should eq 3
+    st.height(3).should eq 2
+    st.prune
+    st.was_pruned?.should be_false
+    st.prune
+    st.keys.should eq [1, 2]
+  end
+
+  it "uses CLOCK to give a touched entry a second chance after a full sweep" do
+    st = SplayTreeMap(Int32, Int32).new
+    evicted = [] of Int32
+    st.on_prune { |key, _| evicted << key }
+    st.maxsize = 3
+    (1..4).each { |key| st[key] = key }
+    evicted.should eq [1]
+
+    st.obtain(2).should eq 2
+    st[5] = 5
+    evicted.should eq [1, 3]
+    st.keys.should eq [2, 4, 5]
+
+    st.delete(4).should eq 4
+    st[6] = 6
+    st[7] = 7
+    evicted.should eq [1, 3, 2]
+    st.keys.should eq [5, 6, 7]
+  end
+
+  it "enforces small capacities, including zero, and accepts nil to remove the limit" do
+    st = SplayTreeMap(Int32, Int32).new
+    st.maxsize = 2
+    [1, 3, 2].each { |key| st[key] = key }
+    st.keys.should eq [2, 3]
+    st.maxsize = 1
+    st.size.should eq 1
+    st.maxsize = 0
+    st.should be_empty
+    st[5] = 5
+    st.should be_empty
+    st.was_pruned?.should be_true
+    st.maxsize = nil
+    st[6] = 6
+    st.keys.should eq [6]
+  end
+
+  it "completes an eviction batch before calling callbacks that reenter the map" do
+    st = SplayTreeMap.new({1 => 1, 2 => 2, 3 => 3, 4 => 4})
+    removed = [] of Int32
+    st.on_prune do |key, value|
+      st.size.should eq 1
+      key.should eq value
+      st.delete(key).should be_nil
+      removed << key
+    end
+    st.maxsize = 1
+    removed.should eq [1, 2, 3]
+    st.keys.should eq [4]
+  end
+
+  it "keeps the map and CLOCK consistent if an eviction callback raises" do
+    st = SplayTreeMap.new({1 => 1, 2 => 2, 3 => 3})
+    notified = [] of Int32
+    st.on_prune do |key, _|
+      notified << key
+      raise "callback failed"
+    end
+    expect_raises(Exception, "callback failed") { st.maxsize = 1 }
+    notified.should eq [1, 2]
+    st.keys.should eq [3]
+    st.size.should eq 1
+    st.on_prune { }
+    st[4] = 4
+    st.keys.should eq [4]
+  end
+
+  it "keeps CLOCK links valid after clearing, rebuilding, or pruning the tree" do
+    st = SplayTreeMap.new({1 => 1, 2 => 2, 3 => 3})
+    st.prune
+    st.prune
+    st.maxsize = 1
+    st.keys.should eq [3]
+    st.clear
+    st[8] = 8
+    st.rehash
+    st[9] = 9
+    st.keys.should eq [9]
   end
 
   it "can automatically enforce a maximum size" do
@@ -935,8 +1229,8 @@ describe SplayTreeMap do
   it "put_if_absent(key, value); works correctly when stored value is falsey" do
     stm = SplayTreeMap(String, Bool).new
     stm["x"] = false
-    stm.put_if_absent("x", true).should eq false
-    stm["x"].should eq false
+    stm.put_if_absent("x", true).should be_false
+    stm["x"].should be_false
   end
 
   it "put_if_absent(key, &); evaluates block lazily and only on absence" do
@@ -1124,6 +1418,14 @@ describe SplayTreeMap do
     stm.transform_keys! { |key, value| key * value }
     stm["a"].should eq 1
     stm["bb"].should eq 2
+  end
+
+  it "keeps the tree intact if transforming a key raises" do
+    st = SplayTreeMap.new({"a" => 1, "b" => 2})
+    expect_raises(Exception, "bad key") do
+      st.transform_keys! { |key| key == "b" ? raise("bad key") : key.upcase }
+    end
+    st.to_a.should eq [{"a", 1}, {"b", 2}]
   end
 
   it "rehash; rebuilds tree, preserving content on a healthy tree" do

@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="generator" content="Crystal Docs 1.20.0-dev">
-<meta name="crystal_docs.project_version" content="hash-api-parity-dev">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.0.0">
 <meta name="crystal_docs.project_name" content="splay_tree_map">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="splay_tree_map">
-  <title>splay_tree_map hash-api-parity-dev</title>
+  <title>splay_tree_map 1.0.0</title>
   <script type="text/javascript">
   CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        hash-api-parity-dev
+        1.0.0
       </span>
     </div>
   </div>
@@ -78,43 +78,49 @@
     <use href="#octicon-link"/>
   </svg>
 </a><a href="https://wyhaines.github.io/splay_tree_map.cr/">Splay Tree Map</a></h1>
-<p>A splay tree is a type of <a href="https://en.wikipedia.org/wiki/Binary_search_tree">binary search</a> tree that self organizes so that the most frequently accessed items tend to be towards theroot of the tree, where they can be accessed more quickly.</p>
-<p>This implementation provides a <a href="https://crystal-lang.org/api/latest/Hash.html">hash-like</a> interface, and it provides a couple
-features not typically found in Splay Trees -- efficient removal of the items
-that are generally least frequently accessed, and an extra fast search option.</p>
+<p>A splay tree is a self-adjusting <a href="https://en.wikipedia.org/wiki/Binary_search_tree">binary search tree</a>.
+A splaying lookup moves the accessed key to the root.</p>
+<p>This implementation provides a <a href="https://crystal-lang.org/api/latest/Hash.html">hash-like</a>
+interface, access-based leaf pruning, and a capacity limit for caches.</p>
 <h3><a id="leaf-pruning" class="anchor" href="#leaf-pruning">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
 </a>Leaf Pruning</h3>
-<p>Because splay trees tend to organize themselves with the most frequently
-accessed elements towards the root of the tree, the least frequently accessed
-items tend to migrate towards the leaves of the tree. This implementation
-offers a method that can be used to prune its leaves, which generally has the
-effect of removing the least frequently accessed items from the tree.</p>
-<p>This is useful if the data structure is being used to implement a cache, as
-it can be used to control the size of the cache while generaly keeping the
-most useful items in the cache without any other extensive bookkeeping.</p>
+<p><code>prune</code> removes leaves that have had no successful keyed lookup or write since the
+previous call. The first call on a populated map establishes the baseline.
+Entries that become leaves as a result of pruning are eligible on the next call.</p>
 <h3><a id="search-without-splaying" class="anchor" href="#search-without-splaying">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
 </a>Search without Splaying</h3>
-<p>A splay operation is generally performed on any access to a splay tree. This is
-the operation that moves the most important items towards the root. This operation
-has a cost to it, however, and there are times when it is desireable to search the
-hash without a splay operation occuring for the key that is searched. This results
-in a faster search operation, at the cost of not performing any efficiency improving
-structural changes to the tree. This should not be the primary search method that
-is used, but it can be useful at the right time.</p>
+<p><code>obtain</code> looks up a key without rotating the tree. A successful lookup still
+counts as an access for pruning and cache eviction.</p>
 <h3><a id="maximum-size" class="anchor" href="#maximum-size">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
 </a>Maximum Size</h3>
-<p>If <code>#maxsize</code> is set to an integer alue, then the splay tree will perform a prune
-operation when the maximum size of the tree is reached. This is useful for implementing
-a cache.</p>
+<p>Set <code>maxsize</code> to bound the number of entries. When an insertion or a lower
+limit puts the map over capacity, CLOCK eviction gives recently accessed entries
+a second chance. Any entry is eligible, including internal nodes. Set the
+limit to <code>nil</code> for an unbounded map or to <code>0</code> to retain no entries. A block
+registered with <code>on_prune</code> receives each key and value after its eviction.</p>
+<h3><a id="hash-api-parity" class="anchor" href="#hash-api-parity">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Hash API Parity</h3>
+<p>The map supports the core Crystal <code>Hash</code> API, including missing-key defaults,
+enumerable key filters, mixed-type merges, and identity comparison. Constructors
+accept <code>initial_capacity</code> for compatibility. Each node is allocated when its
+key is inserted.</p>
+<p>Iteration, <code>first_key</code>, <code>last_key</code>, and <code>shift</code> follow key order. In value
+mode, custom key types provide <code>&lt;=&gt;</code>. The map compares primitive numeric keys
+by value across types and groups other key types by type name. Identity mode
+orders keys that expose <code>object_id</code> by that ID. <code>min</code> and <code>max</code> query keys,
+and <code>to_h</code> returns a native <code>Hash</code>.</p>
 <h2><a id="installation" class="anchor" href="#installation">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
@@ -154,7 +160,8 @@ stm.delete(<span class="s">&quot;junk&quot;</span>)
 
 puts stm.obtain(<span class="s">&quot;something&quot;</span>) <span class="c"># This finds, but doesn&#39;t splay.</span>
 
-stm.prune <span class="c"># remove all leaves</span></code></pre>
+stm.prune <span class="c"># establish a pruning baseline</span>
+<span class="c"># On a later pass, stm.prune removes untouched leaves.</span></code></pre>
 <h2><a id="testing" class="anchor" href="#testing">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
@@ -166,9 +173,7 @@ stm.prune <span class="c"># remove all leaves</span></code></pre>
     <use href="#octicon-link"/>
   </svg>
 </a>TODO</h2>
-<p>Experiment with other variations of splay operations, such as lazy semi-splay
-to see if performance can be improved. Right now this isn't any better than
-just using a Hash and arbitrarily deleting half of the hash if it grows too big.</p>
+<p>Experiment with other variations of splay operations, such as lazy semi-splay.</p>
 <h2><a id="credits" class="anchor" href="#credits">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>

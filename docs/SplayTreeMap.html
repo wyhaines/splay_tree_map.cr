@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="generator" content="Crystal Docs 1.20.0-dev">
-<meta name="crystal_docs.project_version" content="hash-api-parity-dev">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="1.0.0">
 <meta name="crystal_docs.project_name" content="splay_tree_map">
 
 
@@ -14,7 +14,7 @@
 <script type="text/javascript" src="js/doc.js"></script>
 
   <meta name="repository-name" content="splay_tree_map">
-  <title>SplayTreeMap(K, V) - splay_tree_map hash-api-parity-dev</title>
+  <title>SplayTreeMap(K, V) - splay_tree_map 1.0.0</title>
   <script type="text/javascript">
     CrystalDocs.base_path = "";
   </script>
@@ -45,7 +45,7 @@
       </h1>
 
       <span class="project-version">
-        hash-api-parity-dev
+        1.0.0
       </span>
     </div>
   </div>
@@ -151,7 +151,7 @@
   <dl>
     
       <dt class="entry-const" id="VERSION">
-        <strong>VERSION</strong> = <code><span class="s">&quot;0.3.0&quot;</span></code>
+        <strong>VERSION</strong> = <code><span class="s">&quot;1.0.0&quot;</span></code>
       </dt>
       
     
@@ -171,33 +171,68 @@
   <ul class="list-summary">
     
       <li class="entry-summary">
-        <a href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CNil%7CIterable%28Tuple%28K%2CV%29%29%7CNil%3Dnil%2Cblock%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(seed : Enumerable(Tuple(K, V)) | Nil | Iterable(Tuple(K, V)) | Nil = <span class="n">nil</span>, block : SplayTreeMap(K, V), K -> V | Nil = <span class="n">nil</span>)</a>
-        
-          <div class="summary"><p>Creates a new empty <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with a <em>block</em> that is called when a key is missing from the tree.</p></div>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CNil%7CIterable%28Tuple%28K%2CV%29%29%7CNil%3Dnil%2C%26block%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%29-class-method" class="signature"><strong>.new</strong>(seed : Enumerable(Tuple(K, V)) | Nil | Iterable(Tuple(K, V)) | Nil = <span class="n">nil</span>, &block : SplayTreeMap(K, V), K -> V)</a>
-        
-          <div class="summary"><p>Creates a new empty <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with a <em>block</em> that is called when a key is missing from the tree.</p></div>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CNil%7CIterable%28Tuple%28K%2CV%29%29%7CNil%2Cdefault_value%3AV%29-class-method" class="signature"><strong>.new</strong>(seed : Enumerable(Tuple(K, V)) | Nil | Iterable(Tuple(K, V)) | Nil, default_value : V)</a>
+        <a href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CIterable%28Tuple%28K%2CV%29%29%2Cdefault_value%3AV%29-class-method" class="signature"><strong>.new</strong>(seed : Enumerable(Tuple(K, V)) | Iterable(Tuple(K, V)), default_value : V)</a>
         
           <div class="summary"><p>Creates a new <code><a href="SplayTreeMap.html">SplayTreeMap</a></code>, populating it with values from the <em>Enumerable</em> or the <em>Iterable</em> seed object, and with a default return value for any missing key.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#new%28default_value%3AV%29-class-method" class="signature"><strong>.new</strong>(default_value : V)</a>
+        <a href="#new%28block%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%29-class-method" class="signature"><strong>.new</strong>(block : SplayTreeMap(K, V), K -> V)</a>
+
+          <div class="summary"><p>Creates an empty map with a missing-key proc.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CIterable%28Tuple%28K%2CV%29%29%2Cblock%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%7CNil%3Dnil%29-class-method" class="signature"><strong>.new</strong>(seed : Enumerable(Tuple(K, V)) | Iterable(Tuple(K, V)), block : SplayTreeMap(K, V), K -> V | Nil = <span class="n">nil</span>)</a>
+        
+          <div class="summary"><p>Creates a new empty <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with a <em>block</em> that is called when a key is missing from the tree.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new%28default_value%3ANil%2Cinitial_capacity%3Dnil%29-class-method" class="signature"><strong>.new</strong>(default_value : Nil, initial_capacity = <span class="n">nil</span>)</a>
+        
+          <div class="summary"><p>Treats a positional <code>nil</code> as the missing-key default for nilable values.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new%28default_value%3AV%2Cinitial_capacity%3Dnil%29-class-method" class="signature"><strong>.new</strong>(default_value : V, initial_capacity = <span class="n">nil</span>)</a>
         
           <div class="summary"><p>Creates a new empty <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with a default return value for any missing key.</p></div>
         
       </li>
     
+      <li class="entry-summary">
+        <a href="#new-class-method" class="signature"><strong>.new</strong></a>
+
+          <div class="summary"><p>Creates an empty <code><a href="SplayTreeMap.html">SplayTreeMap</a></code>.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#new%28block%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%7CNil%3Dnil%2C%2A%2Cinitial_capacity%29-class-method" class="signature"><strong>.new</strong>(block : SplayTreeMap(K, V), K -> V | Nil = <span class="n">nil</span>, *, initial_capacity)</a>
+
+          <div class="summary"><p>Creates an empty map with an optional missing-key proc.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CNil%7CIterable%28Tuple%28K%2CV%29%29%7CNil%3Dnil%2C%26block%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%29-class-method" class="signature"><strong>.new</strong>(seed : Enumerable(Tuple(K, V)) | Nil | Iterable(Tuple(K, V)) | Nil = <span class="n">nil</span>, &block : SplayTreeMap(K, V), K -> V)</a>
+
+          <div class="summary"><p>Creates a new empty <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with a <em>block</em> that is called when a key is missing from the tree.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#new%28initial_capacity%2C%26block%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%29-class-method" class="signature"><strong>.new</strong>(initial_capacity, &block : SplayTreeMap(K, V), K -> V)</a>
+
+          <div class="summary"><p>Creates an empty map with a missing-key block and a capacity hint.</p></div>
+
+      </li>
+
   </ul>
 
 
@@ -243,30 +278,44 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#%5B%5D%28key%3AK%29-instance-method" class="signature"><strong>#[]</strong>(key : K)</a>
+        <a href="#%3D%3D%28other%3ASplayTreeMap%29-instance-method" class="signature"><strong>#==</strong>(other : SplayTreeMap)</a>
+
+          <div class="summary"><p>Compares key/value pairs for equality, including values without an ordering.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#%5B%5D%28key%29%3AV-instance-method" class="signature"><strong>#[]</strong>(key) : V</a>
         
           <div class="summary"><p>Searches for the given <em>key</em> in the tree and returns the associated value.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#%5B%5D%3D%28key%2Cvalue%29-instance-method" class="signature"><strong>#[]=</strong>(key, value)</a>
+        <a href="#%5B%5D%3D%28key%3AK%2Cvalue%3AV%29%3AV-instance-method" class="signature"><strong>#[]=</strong>(key : K, value : V) : V</a>
         
           <div class="summary"><p>Create a key/value association.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#%5B%5D%3F%28key%3AK%29-instance-method" class="signature"><strong>#[]?</strong>(key : K)</a>
+        <a href="#%5B%5D%3F%28key%29%3AV%7CNil-instance-method" class="signature"><strong>#[]?</strong>(key) : V | Nil</a>
         
           <div class="summary"><p>Returns the value for the key given by <em>key</em>.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#clear-instance-method" class="signature"><strong>#clear</strong></a>
+        <a href="#clear%3Aself-instance-method" class="signature"><strong>#clear</strong> : <span class="k">self</span></a>
         
-          <div class="summary"><p>Resets the state of the <code><a href="SplayTreeMap.html">SplayTreeMap</a></code>, clearing all key/value associations.</p></div>
+          <div class="summary"><p>Clears all key/value associations and returns this map.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#clone%3ASplayTreeMap%28K%2CV%29-instance-method" class="signature"><strong>#clone</strong> : SplayTreeMap(K, V)</a>
+
+          <div class="summary"><p>Returns a deep copy of the tree.</p></div>
         
       </li>
     
@@ -278,9 +327,23 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#compact%21-instance-method" class="signature"><strong>#compact!</strong></a>
+        <a href="#compact%21%3Aself-instance-method" class="signature"><strong>#compact!</strong> : <span class="k">self</span></a>
+
+          <div class="summary"><p>Removes all <code>nil</code> values and returns this map.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#compare_by_identity%3Aself-instance-method" class="signature"><strong>#compare_by_identity</strong> : <span class="k">self</span></a>
+
+          <div class="summary"><p>Orders identity-capable keys by <code>object_id</code> and compares them by identity.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#compare_by_identity%3F%3ABool-instance-method" class="signature"><strong>#compare_by_identity?</strong> : Bool</a>
         
-          <div class="summary"><p>Removes all <code>nil</code> values from <code>self</code>.</p></div>
+          <div class="summary"><p>Returns whether keys that expose <code>object_id</code> are compared by identity.</p></div>
         
       </li>
     
@@ -292,7 +355,7 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#delete%28key%29-instance-method" class="signature"><strong>#delete</strong>(key)</a>
+        <a href="#delete%28key%29%3AV%7CNil-instance-method" class="signature"><strong>#delete</strong>(key) : V | Nil</a>
         
           <div class="summary"><p>Deletes the key-value pair and returns the value, otherwise returns <code>nil</code>.</p></div>
         
@@ -301,7 +364,7 @@
       <li class="entry-summary">
         <a href="#delete_if%28%26%29%3Aself-instance-method" class="signature"><strong>#delete_if</strong>(&) : <span class="k">self</span></a>
         
-          <div class="summary"><p><span class="flag red">DEPRECATED</span>  This is just <code><a href="SplayTreeMap.html#reject%21%28%26%3AK%2CV-%3E_%29-instance-method">#reject!</a></code> by another name.</p></div>
+          <div class="summary"><p><span class="flag red">DEPRECATED</span>  This is just <code><a href="SplayTreeMap.html#reject%21%28%26%3AK%2CV-%3E_%29%3Aself-instance-method">#reject!</a></code> by another name.</p></div>
         
       </li>
     
@@ -320,7 +383,7 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#dup-instance-method" class="signature"><strong>#dup</strong></a>
+        <a href="#dup%3ASplayTreeMap%28K%2CV%29-instance-method" class="signature"><strong>#dup</strong> : SplayTreeMap(K, V)</a>
         
           <div class="summary"><p>Duplicates a <code><a href="SplayTreeMap.html">SplayTreeMap</a></code>.</p></div>
         
@@ -341,7 +404,7 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#each_key%28%26%29-instance-method" class="signature"><strong>#each_key</strong>(&)</a>
+        <a href="#each_key%28%26%3AK-%3E%29-instance-method" class="signature"><strong>#each_key</strong>(& : K -> )</a>
         
           <div class="summary"><p>Calls the given block for each key-value pair and passes in the key.</p></div>
         
@@ -355,7 +418,7 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#each_value%28%26%29-instance-method" class="signature"><strong>#each_value</strong>(&)</a>
+        <a href="#each_value%28%26%3AV-%3E%29-instance-method" class="signature"><strong>#each_value</strong>(& : V -> )</a>
         
           <div class="summary"><p>Calls the given block for each key-value pair and passes in the value.</p></div>
         
@@ -369,7 +432,7 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#empty%3F-instance-method" class="signature"><strong>#empty?</strong></a>
+        <a href="#empty%3F%3ABool-instance-method" class="signature"><strong>#empty?</strong> : Bool</a>
         
           <div class="summary"><p>Returns true of the tree contains no key/value pairs.</p></div>
         
@@ -425,12 +488,19 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#has_value%3F%28value%29%3ABool-instance-method" class="signature"><strong>#has_value?</strong>(value) : Bool</a>
+        <a href="#has_value%3F%28val%29%3ABool-instance-method" class="signature"><strong>#has_value?</strong>(val) : Bool</a>
         
           <div class="summary"><p>Return a boolean value indicating whether the given value can be found in the tree.</p></div>
         
       </li>
     
+      <li class="entry-summary">
+        <a href="#hash%28hasher%29-instance-method" class="signature"><strong>#hash</strong>(hasher)</a>
+
+          <div class="summary"><p>See <code>Object#hash(hasher)</code>.</p></div>
+
+      </li>
+
       <li class="entry-summary">
         <a href="#height%28key%29%3AInt32%7CNil-instance-method" class="signature"><strong>#height</strong>(key) : Int32 | Nil</a>
         
@@ -439,12 +509,19 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#height-instance-method" class="signature"><strong>#height</strong></a>
+        <a href="#height%3AInt32-instance-method" class="signature"><strong>#height</strong> : Int32</a>
         
           <div class="summary"><p>Return the height of the current tree.</p></div>
         
       </li>
     
+      <li class="entry-summary">
+        <a href="#inspect%28io%3AIO%29%3ANil-instance-method" class="signature"><strong>#inspect</strong>(io : IO) : Nil</a>
+
+          <div class="summary"><p>Same output as <code><a href="SplayTreeMap.html#to_s%28io%3AIO%29%3ANil-instance-method">#to_s(io)</a></code>.</p></div>
+
+      </li>
+
       <li class="entry-summary">
         <a href="#invert%3ASplayTreeMap%28V%2CK%29-instance-method" class="signature"><strong>#invert</strong> : SplayTreeMap(V, K)</a>
         
@@ -460,14 +537,14 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#key_for%28value%29-instance-method" class="signature"><strong>#key_for</strong>(value)</a>
+        <a href="#key_for%28value%29%3AK-instance-method" class="signature"><strong>#key_for</strong>(value) : K</a>
         
           <div class="summary"><p>Returns a key with the given <em>value</em>, else raises <code>KeyError</code>.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#key_for%3F%28value%29-instance-method" class="signature"><strong>#key_for?</strong>(value)</a>
+        <a href="#key_for%3F%28value%29%3AK%7CNil-instance-method" class="signature"><strong>#key_for?</strong>(value) : K | Nil</a>
         
           <div class="summary"><p>Returns a key with the given <em>value</em>, else <code>nil</code>.</p></div>
         
@@ -532,14 +609,14 @@
       <li class="entry-summary">
         <a href="#maxsize-instance-method" class="signature"><strong>#maxsize</strong></a>
         
-          <div class="summary"><p>Get the maximum size of the tree.</p></div>
+          <div class="summary"><p>Returns the maximum size of the tree, or <code>nil</code> when unbounded.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#maxsize%3D%28value%29-instance-method" class="signature"><strong>#maxsize=</strong>(value)</a>
+        <a href="#maxsize%3D%28value%29%3ANil-instance-method" class="signature"><strong>#maxsize=</strong>(value) : Nil</a>
         
-          <div class="summary"><p>Set the maximum size of the tree.</p></div>
+          <div class="summary"><p>Sets the maximum size of the tree.</p></div>
         
       </li>
     
@@ -551,7 +628,14 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#merge%28other%3AEnumerable%28Tuple%28L%2CW%29%29%2C%26%3AK%2CV%2CW-%3EV%7CW%29forallL%2CW-instance-method" class="signature"><strong>#merge</strong>(other : Enumerable(Tuple(L, W)), & : K, V, W -> V | W) forall L, W</a>
+        <a href="#merge%28other%3AHash%28L%2CW%29%7CSplayTreeMap%28L%2CW%29%2C%26%3AL%2CV%2CW-%3EV%7CW%29forallL%2CW-instance-method" class="signature"><strong>#merge</strong>(other : Hash(L, W) | SplayTreeMap(L, W), & : L, V, W -> V | W) forall L, W</a>
+
+          <div class="summary"><p>Passes the incoming key and both values to the block for each shared key.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#merge%28other%3AEnumerable%28Tuple%28L%2CW%29%29%2C%26%3AL%2CV%7CW%2CW-%3EV%7CW%29forallL%2CW-instance-method" class="signature"><strong>#merge</strong>(other : Enumerable(Tuple(L, W)), & : L, V | W, W -> V | W) forall L, W</a>
         
       </li>
     
@@ -566,12 +650,26 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#merge%28other%3AEnumerable%28Tuple%28L%29%29%2C%26%3AK%2CV%2CW-%3EV%7CW%29forallL-instance-method" class="signature"><strong>#merge</strong>(other : Enumerable(Tuple(L)), & : K, V, W -> V | W) forall L</a>
+        <a href="#merge%28other%3AEnumerable%28A%28Tuple%28L%2CW%29%29%29%2C%26%3AL%2CV%7CW%2CW-%3EV%7CW%29forallA%2CL%2CW-instance-method" class="signature"><strong>#merge</strong>(other : Enumerable(A(Tuple(L, W))), & : L, V | W, W -> V | W) forall A, L, W</a>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#merge%28other%3AEnumerable%28L%29%2C%26%3AL%2CV%7CL%2CL-%3EV%7CL%29forallL-instance-method" class="signature"><strong>#merge</strong>(other : Enumerable(L), & : L, V | L, L -> V | L) forall L</a>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#merge%21%28other%3AHash%29%3Aself-instance-method" class="signature"><strong>#merge!</strong>(other : Hash) : <span class="k">self</span></a>
+
+          <div class="summary"><p>Adds the entries of a hash, replacing any existing values.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#merge%28other%3AEnumerable%28A%28Tuple%28L%2CW%29%29%29%2C%26%3AK%2CV%2CW-%3EV%7CW%29forallA%2CL%2CW-instance-method" class="signature"><strong>#merge</strong>(other : Enumerable(A(Tuple(L, W))), & : K, V, W -> V | W) forall A, L, W</a>
+        <a href="#merge%21%28other%3ASplayTreeMap%29%3Aself-instance-method" class="signature"><strong>#merge!</strong>(other : SplayTreeMap) : <span class="k">self</span></a>
+
+          <div class="summary"><p>Adds the entries of a hash, replacing any existing values.</p></div>
         
       </li>
     
@@ -598,6 +696,13 @@
       </li>
     
       <li class="entry-summary">
+        <a href="#merge%21%28other%3ASplayTreeMap%2C%26%29-instance-method" class="signature"><strong>#merge!</strong>(other : SplayTreeMap, &)</a>
+
+          <div class="summary"><p>Adds the contents of <em>other</em> to this <code><a href="SplayTreeMap.html">SplayTreeMap</a></code>.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
         <a href="#min%28limit%29-instance-method" class="signature"><strong>#min</strong>(limit)</a>
         
       </li>
@@ -612,35 +717,42 @@
       <li class="entry-summary">
         <a href="#obtain%28key%3AK%29%3AV-instance-method" class="signature"><strong>#obtain</strong>(key : K) : V</a>
         
-          <div class="summary"><p>Obtain a key without splaying.</p></div>
+          <div class="summary"><p>Finds a key without rotating the tree.</p></div>
         
       </li>
     
       <li class="entry-summary">
         <a href="#on_prune%28%26block%3AK%2CV-%3E%29-instance-method" class="signature"><strong>#on_prune</strong>(&block : K, V -> )</a>
         
-          <div class="summary"><p>This method takes a block that accepts key/value pairs from the tree.</p></div>
+          <div class="summary"><p>Registers a block to receive the key and value of each evicted entry.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#proper_subset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method" class="signature"><strong>#proper_subset_of?</strong>(other : SplayTreeMap) : Bool</a>
+        <a href="#pretty_print%28pp%29%3ANil-instance-method" class="signature"><strong>#pretty_print</strong>(pp) : Nil</a>
         
-          <div class="summary"><p>Returns <code>true</code> if <code>self</code> is a <code><a href="SplayTreeMap.html#subset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method">#subset_of?</a></code> <em>other</em> AND strictly smaller.</p></div>
-        
-      </li>
-    
-      <li class="entry-summary">
-        <a href="#proper_superset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method" class="signature"><strong>#proper_superset_of?</strong>(other : SplayTreeMap) : Bool</a>
-        
-          <div class="summary"><p>Returns <code>true</code> if <em>other</em> is a <code><a href="SplayTreeMap.html#proper_subset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method">#proper_subset_of?</a></code> <code>self</code>.</p></div>
+          <div class="summary"><p>Renders the tree with <code>PrettyPrint</code>, using the map's key order.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#prune-instance-method" class="signature"><strong>#prune</strong></a>
+        <a href="#proper_subset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method" class="signature"><strong>#proper_subset_of?</strong>(other : SplayTreeMap | Hash) : Bool</a>
         
-          <div class="summary"><p>This will remove all of the leaves at the end of the tree branches.</p></div>
+          <div class="summary"><p>Returns <code>true</code> if <code>self</code> is a <code><a href="SplayTreeMap.html#subset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method">#subset_of?</a></code> <em>other</em> AND strictly smaller.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#proper_superset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method" class="signature"><strong>#proper_superset_of?</strong>(other : SplayTreeMap | Hash) : Bool</a>
+        
+          <div class="summary"><p>Returns <code>true</code> if <em>other</em> is a <code><a href="SplayTreeMap.html#proper_subset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method">#proper_subset_of?</a></code> <code>self</code>.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#prune%3ANil-instance-method" class="signature"><strong>#prune</strong> : Nil</a>
+
+          <div class="summary"><p>Removes the leaves that have had no successful keyed lookup or write since the preceding call to <code><a href="SplayTreeMap.html#prune%3ANil-instance-method">#prune</a></code>.</p></div>
         
       </li>
     
@@ -666,14 +778,21 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#reject%28%26%3AK%2CV-%3E_%29-instance-method" class="signature"><strong>#reject</strong>(& : K, V -> _)</a>
+        <a href="#rehash%3ANil-instance-method" class="signature"><strong>#rehash</strong> : Nil</a>
+
+          <div class="summary"><p>Rebuilds the tree from the current keys.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#reject%28%26%3AK%2CV-%3E_%29%3ASplayTreeMap%28K%2CV%29-instance-method" class="signature"><strong>#reject</strong>(& : K, V -> _) : SplayTreeMap(K, V)</a>
         
           <div class="summary"><p>Returns a new <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> consisting of entries for which the block returns <code>false</code>.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#reject%28keys%3AArray%7CTuple%29-instance-method" class="signature"><strong>#reject</strong>(keys : Array | Tuple)</a>
+        <a href="#reject%28keys%3AEnumerable%29%3ASplayTreeMap%28K%2CV%29-instance-method" class="signature"><strong>#reject</strong>(keys : Enumerable) : SplayTreeMap(K, V)</a>
         
           <div class="summary"><p>Removes a list of keys out of the tree, returning a new tree.</p></div>
         
@@ -687,14 +806,14 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#reject%21%28%26%3AK%2CV-%3E_%29-instance-method" class="signature"><strong>#reject!</strong>(& : K, V -> _)</a>
+        <a href="#reject%21%28%26%3AK%2CV-%3E_%29%3Aself-instance-method" class="signature"><strong>#reject!</strong>(& : K, V -> _) : <span class="k">self</span></a>
         
-          <div class="summary"><p>Equivalent to <code><a href="SplayTreeMap.html#reject%28%26%3AK%2CV-%3E_%29-instance-method">SplayTreeMap#reject</a></code>, but modifies the current object rather than returning a new one.</p></div>
+          <div class="summary"><p>Equivalent to <code><a href="SplayTreeMap.html#reject%28%26%3AK%2CV-%3E_%29%3ASplayTreeMap%28K%2CV%29-instance-method">SplayTreeMap#reject</a></code>, but modifies the current object rather than returning a new one.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#reject%21%28keys%3AArray%7CTuple%29-instance-method" class="signature"><strong>#reject!</strong>(keys : Array | Tuple)</a>
+        <a href="#reject%21%28keys%3AEnumerable%29%3Aself-instance-method" class="signature"><strong>#reject!</strong>(keys : Enumerable) : <span class="k">self</span></a>
         
           <div class="summary"><p>Removes a list of keys out of the tree.</p></div>
         
@@ -713,14 +832,14 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#select%28%26%3AK%2CV-%3E_%29-instance-method" class="signature"><strong>#select</strong>(& : K, V -> _)</a>
+        <a href="#select%28%26%3AK%2CV-%3E_%29%3ASplayTreeMap%28K%2CV%29-instance-method" class="signature"><strong>#select</strong>(& : K, V -> _) : SplayTreeMap(K, V)</a>
         
           <div class="summary"><p>Returns a new hash consisting of entries for which the block returns <code>true</code>.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#select%28keys%3AArray%7CTuple%29-instance-method" class="signature"><strong>#select</strong>(keys : Array | Tuple)</a>
+        <a href="#select%28keys%3AEnumerable%29%3ASplayTreeMap%28K%2CV%29-instance-method" class="signature"><strong>#select</strong>(keys : Enumerable) : SplayTreeMap(K, V)</a>
         
           <div class="summary"><p>Returns a new <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with the given keys.</p></div>
         
@@ -734,14 +853,21 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#select%21%28%26%3AK%2CV-%3E_%29-instance-method" class="signature"><strong>#select!</strong>(& : K, V -> _)</a>
+        <a href="#select%21%28%26%3AK%2CV-%3E_%29%3Aself-instance-method" class="signature"><strong>#select!</strong>(& : K, V -> _) : <span class="k">self</span></a>
+
+          <div class="summary"><p>Keeps entries for which the block is truthy and returns this map.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#select%21%28keys%3AIndexable%29%3Aself-instance-method" class="signature"><strong>#select!</strong>(keys : Indexable) : <span class="k">self</span></a>
         
-          <div class="summary"><p>Equivalent to <code>Hash#select</code> but makes modification on the current object rather that returning a new one.</p></div>
+          <div class="summary"><p>Removes every element except the given ones.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#select%21%28keys%3AArray%7CTuple%29-instance-method" class="signature"><strong>#select!</strong>(keys : Array | Tuple)</a>
+        <a href="#select%21%28keys%3AEnumerable%29%3Aself-instance-method" class="signature"><strong>#select!</strong>(keys : Enumerable) : <span class="k">self</span></a>
         
           <div class="summary"><p>Removes every element except the given ones.</p></div>
         
@@ -776,33 +902,40 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#size-instance-method" class="signature"><strong>#size</strong></a>
+        <a href="#size%3AInt32-instance-method" class="signature"><strong>#size</strong> : Int32</a>
         
           <div class="summary"><p>Return the current number of key/value pairs in the tree.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#subset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method" class="signature"><strong>#subset_of?</strong>(other : SplayTreeMap) : Bool</a>
+        <a href="#subset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method" class="signature"><strong>#subset_of?</strong>(other : SplayTreeMap | Hash) : Bool</a>
         
           <div class="summary"><p>Returns <code>true</code> if every entry in <code>self</code> exists in <em>other</em> with an equal value.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#superset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method" class="signature"><strong>#superset_of?</strong>(other : SplayTreeMap) : Bool</a>
+        <a href="#superset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method" class="signature"><strong>#superset_of?</strong>(other : SplayTreeMap | Hash) : Bool</a>
         
-          <div class="summary"><p>Returns <code>true</code> if <em>other</em> is a <code><a href="SplayTreeMap.html#subset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method">#subset_of?</a></code> <code>self</code>.</p></div>
+          <div class="summary"><p>Returns <code>true</code> if <em>other</em> is a <code><a href="SplayTreeMap.html#subset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method">#subset_of?</a></code> <code>self</code>.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#to_a-instance-method" class="signature"><strong>#to_a</strong></a>
+        <a href="#to_a%3AArray%28Tuple%28K%2CV%29%29-instance-method" class="signature"><strong>#to_a</strong> : Array(Tuple(K, V))</a>
         
           <div class="summary"><p>Transform the <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> into an <code>Array(Tuple(K, V))</code>.</p></div>
         
       </li>
     
+      <li class="entry-summary">
+        <a href="#to_a%28%26%3ATuple%28K%2CV%29-%3EU%29%3AArray%28U%29forallU-instance-method" class="signature"><strong>#to_a</strong>(& : Tuple(K, V) -> U) : Array(U) forall U</a>
+
+          <div class="summary"><p>Returns an <code>Array</code> of the results of yielding each {K, V} tuple to the block.</p></div>
+
+      </li>
+
       <li class="entry-summary">
         <a href="#to_h-instance-method" class="signature"><strong>#to_h</strong></a>
         
@@ -825,21 +958,28 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#transform_keys%28%26%3AK-%3EK2%29forallK2-instance-method" class="signature"><strong>#transform_keys</strong>(& : K -> K2) forall K2</a>
+        <a href="#transform_keys%28%26%3AK%2CV-%3EK2%29forallK2-instance-method" class="signature"><strong>#transform_keys</strong>(& : K, V -> K2) forall K2</a>
+
+          <div class="summary"><p>Returns a new <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with all keys converted using the block.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#transform_keys%21%28%26%3AK%2CV-%3EK%29%3Aself-instance-method" class="signature"><strong>#transform_keys!</strong>(& : K, V -> K) : <span class="k">self</span></a>
         
-          <div class="summary"><p>Returns a new <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with all keys converted using the block operation.</p></div>
+          <div class="summary"><p>Destructively transforms keys using the block.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#transform_values%28%26%3AV-%3EV2%29forallV2-instance-method" class="signature"><strong>#transform_values</strong>(& : V -> V2) forall V2</a>
+        <a href="#transform_values%28%26%3AV%2CK-%3EV2%29forallV2-instance-method" class="signature"><strong>#transform_values</strong>(& : V, K -> V2) forall V2</a>
         
-          <div class="summary"><p>Returns a new SplayTreeMap with all values converted using the block operation.</p></div>
+          <div class="summary"><p>Returns a new <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with all values converted using the block.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#transform_values%21%28%26blk%3AV%2CK-%3EV%29%3Aself-instance-method" class="signature"><strong>#transform_values!</strong>(&blk : V, K -> V) : <span class="k">self</span></a>
+        <a href="#transform_values%21%28%26%3AV%2CK-%3EV%29%3Aself-instance-method" class="signature"><strong>#transform_values!</strong>(& : V, K -> V) : <span class="k">self</span></a>
         
           <div class="summary"><p>Mutates each value in place using the result of the given block.</p></div>
         
@@ -876,6 +1016,8 @@
       <li class="entry-summary">
         <a href="#was_pruned%3F%3ABool-instance-method" class="signature"><strong>#was_pruned?</strong> : Bool</a>
         
+          <div class="summary"><p>Reports whether the last write, capacity change, or prune evicted entries.</p></div>
+
       </li>
     
   </ul>
@@ -961,62 +1103,12 @@
     Constructor Detail
   </h2>
   
-    <div class="entry-detail" id="new(seed:Enumerable(Tuple(K,V))|Nil|Iterable(Tuple(K,V))|Nil=nil,block:SplayTreeMap(K,V),K-&gt;V|Nil=nil)-class-method">
+    <div class="entry-detail" id="new(seed:Enumerable(Tuple(K,V))|Iterable(Tuple(K,V)),default_value:V)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(seed : Enumerable(Tuple(K, V)) | Nil | Iterable(Tuple(K, V)) | Nil = <span class="n">nil</span>, block : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V), K -> V | Nil = <span class="n">nil</span>)
+        def self.<strong>new</strong>(seed : Enumerable(Tuple(K, V)) | Iterable(Tuple(K, V)), default_value : V)
 
-        <a class="method-permalink" href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CNil%7CIterable%28Tuple%28K%2CV%29%29%7CNil%3Dnil%2Cblock%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%7CNil%3Dnil%29-class-method">#</a>
-      </div>
-      
-        <div class="doc">
-          
-          <p>Creates a new empty <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with a <em>block</em> that is called when a key is
-missing from the tree.</p>
-<pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>(<span class="t">String</span>, <span class="t">Array</span>(<span class="t">Int32</span>)).new { <span class="o">|</span>t, k<span class="o">|</span> t[k] <span class="o">=</span> <span class="o">[]</span> <span class="k">of</span> <span class="t">Int32</span> }
-stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">1</span>
-stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">2</span>
-stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">3</span>
-puts stm.inspect <span class="c"># =&gt; [1,2,3]</span></code></pre>
-        </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="new(seed:Enumerable(Tuple(K,V))|Nil|Iterable(Tuple(K,V))|Nil=nil,&amp;block:SplayTreeMap(K,V),K-&gt;V)-class-method">
-      <div class="signature">
-        
-        def self.<strong>new</strong>(seed : Enumerable(Tuple(K, V)) | Nil | Iterable(Tuple(K, V)) | Nil = <span class="n">nil</span>, &block : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V), K -> V)
-
-        <a class="method-permalink" href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CNil%7CIterable%28Tuple%28K%2CV%29%29%7CNil%3Dnil%2C%26block%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%29-class-method">#</a>
-      </div>
-      
-        <div class="doc">
-          
-          <p>Creates a new empty <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with a <em>block</em> that is called when a key is
-missing from the tree.</p>
-<pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>(<span class="t">String</span>, <span class="t">Array</span>(<span class="t">Int32</span>)).new { <span class="o">|</span>t, k<span class="o">|</span> t[k] <span class="o">=</span> <span class="o">[]</span> <span class="k">of</span> <span class="t">Int32</span> }
-stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">1</span>
-stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">2</span>
-stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">3</span>
-puts stm.inspect <span class="c"># =&gt; [1,2,3]</span></code></pre>
-        </div>
-      
-      <br/>
-      <div>
-        
-      </div>
-    </div>
-  
-    <div class="entry-detail" id="new(seed:Enumerable(Tuple(K,V))|Nil|Iterable(Tuple(K,V))|Nil,default_value:V)-class-method">
-      <div class="signature">
-        
-        def self.<strong>new</strong>(seed : Enumerable(Tuple(K, V)) | Nil | Iterable(Tuple(K, V)) | Nil, default_value : V)
-
-        <a class="method-permalink" href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CNil%7CIterable%28Tuple%28K%2CV%29%29%7CNil%2Cdefault_value%3AV%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CIterable%28Tuple%28K%2CV%29%29%2Cdefault_value%3AV%29-class-method">#</a>
       </div>
       
         <div class="doc">
@@ -1035,12 +1127,75 @@ stm[<span class="s">&quot;xyzzy&quot;</span>]     <span class="c"># =&gt; &quot;
       </div>
     </div>
   
-    <div class="entry-detail" id="new(default_value:V)-class-method">
+    <div class="entry-detail" id="new(block:SplayTreeMap(K,V),K-&gt;V)-class-method">
       <div class="signature">
         
-        def self.<strong>new</strong>(default_value : V)
+        def self.<strong>new</strong>(block : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V), K -> V)
 
-        <a class="method-permalink" href="#new%28default_value%3AV%29-class-method">#</a>
+        <a class="method-permalink" href="#new%28block%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%29-class-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Creates an empty map with a missing-key proc.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="new(seed:Enumerable(Tuple(K,V))|Iterable(Tuple(K,V)),block:SplayTreeMap(K,V),K-&gt;V|Nil=nil)-class-method">
+      <div class="signature">
+
+        def self.<strong>new</strong>(seed : Enumerable(Tuple(K, V)) | Iterable(Tuple(K, V)), block : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V), K -> V | Nil = <span class="n">nil</span>)
+
+        <a class="method-permalink" href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CIterable%28Tuple%28K%2CV%29%29%2Cblock%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%7CNil%3Dnil%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Creates a new empty <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with a <em>block</em> that is called when a key is
+missing from the tree.</p>
+<pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>(<span class="t">String</span>, <span class="t">Array</span>(<span class="t">Int32</span>)).new { <span class="o">|</span>t, k<span class="o">|</span> t[k] <span class="o">=</span> <span class="o">[]</span> <span class="k">of</span> <span class="t">Int32</span> }
+stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">1</span>
+stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">2</span>
+stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">3</span>
+puts stm.inspect <span class="c"># =&gt; [1,2,3]</span></code></pre>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new(default_value:Nil,initial_capacity=nil)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(default_value : Nil, initial_capacity = <span class="n">nil</span>)
+
+        <a class="method-permalink" href="#new%28default_value%3ANil%2Cinitial_capacity%3Dnil%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Treats a positional <code>nil</code> as the missing-key default for nilable values.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new(default_value:V,initial_capacity=nil)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(default_value : V, initial_capacity = <span class="n">nil</span>)
+
+        <a class="method-permalink" href="#new%28default_value%3AV%2Cinitial_capacity%3Dnil%29-class-method">#</a>
       </div>
       
         <div class="doc">
@@ -1056,6 +1211,89 @@ stm[<span class="s">&quot;xyzzy&quot;</span>] <span class="c"># =&gt; &quot;Unkn
       </div>
     </div>
   
+    <div class="entry-detail" id="new-class-method">
+      <div class="signature">
+
+        def self.<strong>new</strong>
+
+        <a class="method-permalink" href="#new-class-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Creates an empty <code><a href="SplayTreeMap.html">SplayTreeMap</a></code>.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="new(block:SplayTreeMap(K,V),K-&gt;V|Nil=nil,*,initial_capacity)-class-method">
+      <div class="signature">
+
+        def self.<strong>new</strong>(block : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V), K -> V | Nil = <span class="n">nil</span>, *, initial_capacity)
+
+        <a class="method-permalink" href="#new%28block%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%7CNil%3Dnil%2C%2A%2Cinitial_capacity%29-class-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Creates an empty map with an optional missing-key proc. Accepts Hash's
+preallocation hint. Tree nodes are allocated as keys are inserted.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="new(seed:Enumerable(Tuple(K,V))|Nil|Iterable(Tuple(K,V))|Nil=nil,&amp;block:SplayTreeMap(K,V),K-&gt;V)-class-method">
+      <div class="signature">
+
+        def self.<strong>new</strong>(seed : Enumerable(Tuple(K, V)) | Nil | Iterable(Tuple(K, V)) | Nil = <span class="n">nil</span>, &block : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V), K -> V)
+
+        <a class="method-permalink" href="#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CNil%7CIterable%28Tuple%28K%2CV%29%29%7CNil%3Dnil%2C%26block%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%29-class-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Creates a new empty <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with a <em>block</em> that is called when a key is
+missing from the tree.</p>
+<pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>(<span class="t">String</span>, <span class="t">Array</span>(<span class="t">Int32</span>)).new { <span class="o">|</span>t, k<span class="o">|</span> t[k] <span class="o">=</span> <span class="o">[]</span> <span class="k">of</span> <span class="t">Int32</span> }
+stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">1</span>
+stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">2</span>
+stm[<span class="s">&quot;a&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">3</span>
+puts stm.inspect <span class="c"># =&gt; [1,2,3]</span></code></pre>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="new(initial_capacity,&amp;block:SplayTreeMap(K,V),K-&gt;V)-class-method">
+      <div class="signature">
+
+        def self.<strong>new</strong>(initial_capacity, &block : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V), K -> V)
+
+        <a class="method-permalink" href="#new%28initial_capacity%2C%26block%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%29-class-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Creates an empty map with a missing-key block and a capacity hint.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
 
 
   
@@ -1123,12 +1361,31 @@ or this method will trigger an exception.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="[](key:K)-instance-method">
+    <div class="entry-detail" id="==(other:SplayTreeMap)-instance-method">
+      <div class="signature">
+
+        def <strong>==</strong>(other : <a href="SplayTreeMap.html">SplayTreeMap</a>)
+
+        <a class="method-permalink" href="#%3D%3D%28other%3ASplayTreeMap%29-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Compares key/value pairs for equality, including values without an ordering.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="[](key):V-instance-method">
       <div class="signature">
         
-        def <strong>[]</strong>(key : K)
+        def <strong>[]</strong>(key) : V
 
-        <a class="method-permalink" href="#%5B%5D%28key%3AK%29-instance-method">#</a>
+        <a class="method-permalink" href="#%5B%5D%28key%29%3AV-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -1155,12 +1412,12 @@ stm[<span class="s">&quot;foo&quot;</span>] <span class="c"># raises KeyError</s
       </div>
     </div>
   
-    <div class="entry-detail" id="[]=(key,value)-instance-method">
+    <div class="entry-detail" id="[]=(key:K,value:V):V-instance-method">
       <div class="signature">
         
-        def <strong>[]=</strong>(key, value)
+        def <strong>[]=</strong>(key : K, value : V) : V
 
-        <a class="method-permalink" href="#%5B%5D%3D%28key%2Cvalue%29-instance-method">#</a>
+        <a class="method-permalink" href="#%5B%5D%3D%28key%3AK%2Cvalue%3AV%29%3AV-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -1175,12 +1432,12 @@ stm[<span class="s">&quot;foo&quot;</span>] <span class="c"># raises KeyError</s
       </div>
     </div>
   
-    <div class="entry-detail" id="[]?(key:K)-instance-method">
+    <div class="entry-detail" id="[]?(key):V|Nil-instance-method">
       <div class="signature">
         
-        def <strong>[]?</strong>(key : K)
+        def <strong>[]?</strong>(key) : V | Nil
 
-        <a class="method-permalink" href="#%5B%5D%3F%28key%3AK%29-instance-method">#</a>
+        <a class="method-permalink" href="#%5B%5D%3F%28key%29%3AV%7CNil-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -1201,17 +1458,41 @@ stm[<span class="s">&quot;foo&quot;</span>]? <span class="c"># =&gt; nil</span><
       </div>
     </div>
   
-    <div class="entry-detail" id="clear-instance-method">
+    <div class="entry-detail" id="clear:self-instance-method">
       <div class="signature">
         
-        def <strong>clear</strong>
+        def <strong>clear</strong> : <span class="k">self</span>
 
-        <a class="method-permalink" href="#clear-instance-method">#</a>
+        <a class="method-permalink" href="#clear%3Aself-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Resets the state of the <code><a href="SplayTreeMap.html">SplayTreeMap</a></code>, clearing all key/value associations.</p>
+          <p>Clears all key/value associations and returns this map.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="clone:SplayTreeMap(K,V)-instance-method">
+      <div class="signature">
+
+        def <strong>clone</strong> : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V)
+
+        <a class="method-permalink" href="#clone%3ASplayTreeMap%28K%2CV%29-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Returns a deep copy of the tree. Each value is cloned via <code>Object#clone</code>.
+Unlike <code><a href="SplayTreeMap.html#dup%3ASplayTreeMap%28K%2CV%29-instance-method">#dup</a></code>, mutating a value inside the result does not affect the original.</p>
+<pre><code class="language-crystal">stm_a <span class="o">=</span> <span class="t">SplayTreeMap</span>.new({<span class="s">&quot;x&quot;</span> <span class="o">=&gt;</span> [<span class="n">1</span>, <span class="n">2</span>]})
+stm_b <span class="o">=</span> stm_a.clone
+stm_b[<span class="s">&quot;x&quot;</span>] <span class="o">&lt;&lt;</span> <span class="n">3</span>
+stm_a[<span class="s">&quot;x&quot;</span>] <span class="c"># =&gt; [1, 2]</span></code></pre>
         </div>
       
       <br/>
@@ -1242,20 +1523,59 @@ stm.compact <span class="c"># =&gt; {&quot;hello&quot; =&gt; &quot;world&quot;}<
       </div>
     </div>
   
-    <div class="entry-detail" id="compact!-instance-method">
+    <div class="entry-detail" id="compact!:self-instance-method">
       <div class="signature">
         
-        def <strong>compact!</strong>
+        def <strong>compact!</strong> : <span class="k">self</span>
 
-        <a class="method-permalink" href="#compact%21-instance-method">#</a>
+        <a class="method-permalink" href="#compact%21%3Aself-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Removes all <code>nil</code> values from <code>self</code>. Returns <code>nil</code> if no changes were made.</p>
+          <p>Removes all <code>nil</code> values and returns this map.</p>
 <pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>.new({<span class="s">&quot;hello&quot;</span> <span class="o">=&gt;</span> <span class="s">&quot;world&quot;</span>, <span class="s">&quot;foo&quot;</span> <span class="o">=&gt;</span> <span class="n">nil</span>})
 stm.compact! <span class="c"># =&gt; {&quot;hello&quot; =&gt; &quot;world&quot;}</span>
-stm.compact! <span class="c"># =&gt; nil</span></code></pre>
+stm.compact! <span class="c"># =&gt; {&quot;hello&quot; =&gt; &quot;world&quot;}</span></code></pre>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="compare_by_identity:self-instance-method">
+      <div class="signature">
+
+        def <strong>compare_by_identity</strong> : <span class="k">self</span>
+
+        <a class="method-permalink" href="#compare_by_identity%3Aself-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Orders identity-capable keys by <code>object_id</code> and compares them by identity.
+Other keys retain their value ordering. Returns this map.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="compare_by_identity?:Bool-instance-method">
+      <div class="signature">
+
+        def <strong>compare_by_identity?</strong> : Bool
+
+        <a class="method-permalink" href="#compare_by_identity%3F%3ABool-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Returns whether keys that expose <code>object_id</code> are compared by identity.</p>
         </div>
       
       <br/>
@@ -1287,12 +1607,12 @@ stm.delete(<span class="s">&quot;baz&quot;</span>) { <span class="o">|</span>key
       </div>
     </div>
   
-    <div class="entry-detail" id="delete(key)-instance-method">
+    <div class="entry-detail" id="delete(key):V|Nil-instance-method">
       <div class="signature">
         
-        def <strong>delete</strong>(key)
+        def <strong>delete</strong>(key) : V | Nil
 
-        <a class="method-permalink" href="#delete%28key%29-instance-method">#</a>
+        <a class="method-permalink" href="#delete%28key%29%3AV%7CNil-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -1319,7 +1639,7 @@ stm.fetch(<span class="s">&quot;foo&quot;</span>, <span class="n">nil</span>) <s
       
         <div class="doc">
           
-          <p><span class="flag red">DEPRECATED</span>  This is just <code><a href="SplayTreeMap.html#reject%21%28%26%3AK%2CV-%3E_%29-instance-method">#reject!</a></code> by another name. Use that instead.
+          <p><span class="flag red">DEPRECATED</span>  This is just <code><a href="SplayTreeMap.html#reject%21%28%26%3AK%2CV-%3E_%29%3Aself-instance-method">#reject!</a></code> by another name. Use that instead.
 Deletes each key-value pair for which the given block returns <code>true</code>.
 Returns the <code><a href="SplayTreeMap.html">SplayTreeMap</a></code>.</p>
 <pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>.new({<span class="s">&quot;foo&quot;</span> <span class="o">=&gt;</span> <span class="s">&quot;bar&quot;</span>, <span class="s">&quot;fob&quot;</span> <span class="o">=&gt;</span> <span class="s">&quot;baz&quot;</span>, <span class="s">&quot;bar&quot;</span> <span class="o">=&gt;</span> <span class="s">&quot;qux&quot;</span>})
@@ -1381,12 +1701,12 @@ stm.dig <span class="s">&quot;a&quot;</span>, <span class="s">&quot;c&quot;</spa
       </div>
     </div>
   
-    <div class="entry-detail" id="dup-instance-method">
+    <div class="entry-detail" id="dup:SplayTreeMap(K,V)-instance-method">
       <div class="signature">
         
-        def <strong>dup</strong>
+        def <strong>dup</strong> : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V)
 
-        <a class="method-permalink" href="#dup-instance-method">#</a>
+        <a class="method-permalink" href="#dup%3ASplayTreeMap%28K%2CV%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -1425,7 +1745,8 @@ stm.each <span class="k">do</span> <span class="o">|</span>key, value<span class
 stm.each <span class="k">do</span> <span class="o">|</span>key_and_value<span class="o">|</span>
   key_and_value <span class="c"># =&gt; {&quot;foo&quot;, &quot;bar&quot;}</span>
 <span class="k">end</span></code></pre>
-<p>The enumeration follows the order the keys were inserted.</p>
+<p>Enumeration follows key order. Finish the traversal before inserting or
+removing entries from this map.</p>
         </div>
       
       <br/>
@@ -1463,12 +1784,12 @@ set  <span class="c"># =&gt; [{&quot;fob&quot; =&gt; &quot;baz&quot;}, {&quot;fo
       </div>
     </div>
   
-    <div class="entry-detail" id="each_key(&amp;)-instance-method">
+    <div class="entry-detail" id="each_key(&amp;:K-&gt;)-instance-method">
       <div class="signature">
         
-        def <strong>each_key</strong>(&)
+        def <strong>each_key</strong>(& : K -> )
 
-        <a class="method-permalink" href="#each_key%28%26%29-instance-method">#</a>
+        <a class="method-permalink" href="#each_key%28%26%3AK-%3E%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -1515,12 +1836,12 @@ key <span class="c"># =&gt; &quot;baz&quot;</span></code></pre>
       </div>
     </div>
   
-    <div class="entry-detail" id="each_value(&amp;)-instance-method">
+    <div class="entry-detail" id="each_value(&amp;:V-&gt;)-instance-method">
       <div class="signature">
         
-        def <strong>each_value</strong>(&)
+        def <strong>each_value</strong>(& : V -> )
 
-        <a class="method-permalink" href="#each_value%28%26%29-instance-method">#</a>
+        <a class="method-permalink" href="#each_value%28%26%3AV-%3E%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -1568,12 +1889,12 @@ value <span class="c"># =&gt; &quot;qux&quot;</span></code></pre>
       </div>
     </div>
   
-    <div class="entry-detail" id="empty?-instance-method">
+    <div class="entry-detail" id="empty?:Bool-instance-method">
       <div class="signature">
         
-        def <strong>empty?</strong>
+        def <strong>empty?</strong> : Bool
 
-        <a class="method-permalink" href="#empty%3F-instance-method">#</a>
+        <a class="method-permalink" href="#empty%3F%3ABool-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -1602,7 +1923,7 @@ stm.empty? <span class="c"># =&gt; false</span></code></pre>
         <div class="doc">
           
           <p>Returns the value for the key given by <em>key</em>, or when not found calls the given block with the key.
-This ignores the default value set by <code><a href="SplayTreeMap.html#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CNil%7CIterable%28Tuple%28K%2CV%29%29%7CNil%3Dnil%2Cblock%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%7CNil%3Dnil%29-class-method">SplayTreeMap.new</a></code>.</p>
+This ignores the default value set by <code><a href="SplayTreeMap.html#new-class-method">SplayTreeMap.new</a></code>.</p>
 <pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>.new({<span class="s">&quot;foo&quot;</span> <span class="o">=&gt;</span> <span class="s">&quot;bar&quot;</span>})
 stm.fetch(<span class="s">&quot;foo&quot;</span>) { <span class="s">&quot;default value&quot;</span> }  <span class="c"># =&gt; &quot;bar&quot;</span>
 stm.fetch(<span class="s">&quot;bar&quot;</span>) { <span class="s">&quot;default value&quot;</span> }  <span class="c"># =&gt; &quot;default value&quot;</span>
@@ -1626,7 +1947,7 @@ stm.fetch(<span class="s">&quot;bar&quot;</span>) { <span class="o">|</span>key<
         <div class="doc">
           
           <p>Returns the value for the key given by <em>key</em>, or when not found the value given by <em>default</em>.
-This ignores the default value set by <code><a href="SplayTreeMap.html#new%28seed%3AEnumerable%28Tuple%28K%2CV%29%29%7CNil%7CIterable%28Tuple%28K%2CV%29%29%7CNil%3Dnil%2Cblock%3ASplayTreeMap%28K%2CV%29%2CK-%3EV%7CNil%3Dnil%29-class-method">SplayTreeMap.new</a></code>.</p>
+This ignores the default value set by <code><a href="SplayTreeMap.html#new-class-method">SplayTreeMap.new</a></code>.</p>
 <pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>.new({<span class="s">&quot;foo&quot;</span> <span class="o">=&gt;</span> <span class="s">&quot;bar&quot;</span>})
 stm.fetch(<span class="s">&quot;foo&quot;</span>, <span class="s">&quot;foo&quot;</span>) <span class="c"># =&gt; &quot;bar&quot;</span>
 stm.fetch(<span class="s">&quot;bar&quot;</span>, <span class="s">&quot;foo&quot;</span>) <span class="c"># =&gt; &quot;foo&quot;</span></code></pre>
@@ -1736,12 +2057,12 @@ stm.has_key?(<span class="s">&quot;c&quot;</span>) <span class="c"># =&gt; false
       </div>
     </div>
   
-    <div class="entry-detail" id="has_value?(value):Bool-instance-method">
+    <div class="entry-detail" id="has_value?(val):Bool-instance-method">
       <div class="signature">
         
-        def <strong>has_value?</strong>(value) : Bool
+        def <strong>has_value?</strong>(val) : Bool
 
-        <a class="method-permalink" href="#has_value%3F%28value%29%3ABool-instance-method">#</a>
+        <a class="method-permalink" href="#has_value%3F%28val%29%3ABool-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -1760,6 +2081,26 @@ stm.has_value?(<span class="s">&quot;4&quot;</span>) <span class="c"># =&gt; fal
       </div>
     </div>
   
+    <div class="entry-detail" id="hash(hasher)-instance-method">
+      <div class="signature">
+
+        def <strong>hash</strong>(hasher)
+
+        <a class="method-permalink" href="#hash%28hasher%29-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>See <code>Object#hash(hasher)</code>. Hash code is order-independent: two trees with
+the same {key, value} entries hash equally, regardless of insertion order.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
     <div class="entry-detail" id="height(key):Int32|Nil-instance-method">
       <div class="signature">
         
@@ -1779,12 +2120,12 @@ stm.has_value?(<span class="s">&quot;4&quot;</span>) <span class="c"># =&gt; fal
       </div>
     </div>
   
-    <div class="entry-detail" id="height-instance-method">
+    <div class="entry-detail" id="height:Int32-instance-method">
       <div class="signature">
         
-        def <strong>height</strong>
+        def <strong>height</strong> : Int32
 
-        <a class="method-permalink" href="#height-instance-method">#</a>
+        <a class="method-permalink" href="#height%3AInt32-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -1798,6 +2139,25 @@ stm.has_value?(<span class="s">&quot;4&quot;</span>) <span class="c"># =&gt; fal
       </div>
     </div>
   
+    <div class="entry-detail" id="inspect(io:IO):Nil-instance-method">
+      <div class="signature">
+
+        def <strong>inspect</strong>(io : IO) : Nil
+
+        <a class="method-permalink" href="#inspect%28io%3AIO%29%3ANil-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Same output as <code><a href="SplayTreeMap.html#to_s%28io%3AIO%29%3ANil-instance-method">#to_s(io)</a></code>. Provided explicitly for parity with <code>Hash</code>.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
     <div class="entry-detail" id="invert:SplayTreeMap(V,K)-instance-method">
       <div class="signature">
         
@@ -1841,12 +2201,12 @@ stm.key_for(<span class="s">&quot;qux&quot;</span>) { <span class="o">|</span>va
       </div>
     </div>
   
-    <div class="entry-detail" id="key_for(value)-instance-method">
+    <div class="entry-detail" id="key_for(value):K-instance-method">
       <div class="signature">
         
-        def <strong>key_for</strong>(value)
+        def <strong>key_for</strong>(value) : K
 
-        <a class="method-permalink" href="#key_for%28value%29-instance-method">#</a>
+        <a class="method-permalink" href="#key_for%28value%29%3AK-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -1864,12 +2224,12 @@ stm.key_for(<span class="s">&quot;foobar&quot;</span>) <span class="c"># raises 
       </div>
     </div>
   
-    <div class="entry-detail" id="key_for?(value)-instance-method">
+    <div class="entry-detail" id="key_for?(value):K|Nil-instance-method">
       <div class="signature">
         
-        def <strong>key_for?</strong>(value)
+        def <strong>key_for?</strong>(value) : K | Nil
 
-        <a class="method-permalink" href="#key_for%3F%28value%29-instance-method">#</a>
+        <a class="method-permalink" href="#key_for%3F%28value%29%3AK%7CNil-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2052,7 +2412,7 @@ Returns nil if the SplayTreeMap is empty.</p>
       
         <div class="doc">
           
-          <p>Get the maximum size of the tree. If set to nil, the size in unbounded.</p>
+          <p>Returns the maximum size of the tree, or <code>nil</code> when unbounded.</p>
         </div>
       
       <br/>
@@ -2061,19 +2421,18 @@ Returns nil if the SplayTreeMap is empty.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="maxsize=(value)-instance-method">
+    <div class="entry-detail" id="maxsize=(value):Nil-instance-method">
       <div class="signature">
         
-        def <strong>maxsize=</strong>(value)
+        def <strong>maxsize=</strong>(value) : Nil
 
-        <a class="method-permalink" href="#maxsize%3D%28value%29-instance-method">#</a>
+        <a class="method-permalink" href="#maxsize%3D%28value%29%3ANil-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Set the maximum size of the tree. If set to nil, the size is unbounded.
-If the size is set to a value that is less than the current size, an immediate
-prune operation will be performed.</p>
+          <p>Sets the maximum size of the tree. CLOCK eviction removes any excess
+entries immediately. Set it to <code>nil</code> for no limit or <code>0</code> to retain no entries.</p>
         </div>
       
       <br/>
@@ -2106,12 +2465,31 @@ stm                         <span class="c"># =&gt; {&quot;foo&quot; =&gt; &quot
       </div>
     </div>
   
-    <div class="entry-detail" id="merge(other:Enumerable(Tuple(L,W)),&amp;:K,V,W-&gt;V|W)forallL,W-instance-method">
+    <div class="entry-detail" id="merge(other:Hash(L,W)|SplayTreeMap(L,W),&amp;:L,V,W-&gt;V|W)forallL,W-instance-method">
+      <div class="signature">
+
+        def <strong>merge</strong>(other : Hash(L, W) | <a href="SplayTreeMap.html">SplayTreeMap</a>(L, W), & : L, V, W -> V | W) forall L, W
+
+        <a class="method-permalink" href="#merge%28other%3AHash%28L%2CW%29%7CSplayTreeMap%28L%2CW%29%2C%26%3AL%2CV%2CW-%3EV%7CW%29forallL%2CW-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Passes the incoming key and both values to the block for each shared key.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="merge(other:Enumerable(Tuple(L,W)),&amp;:L,V|W,W-&gt;V|W)forallL,W-instance-method">
       <div class="signature">
         
-        def <strong>merge</strong>(other : Enumerable(Tuple(L, W)), & : K, V, W -> V | W) forall L, W
+        def <strong>merge</strong>(other : Enumerable(Tuple(L, W)), & : L, V | W, W -> V | W) forall L, W
 
-        <a class="method-permalink" href="#merge%28other%3AEnumerable%28Tuple%28L%2CW%29%29%2C%26%3AK%2CV%2CW-%3EV%7CW%29forallL%2CW-instance-method">#</a>
+        <a class="method-permalink" href="#merge%28other%3AEnumerable%28Tuple%28L%2CW%29%29%2C%26%3AL%2CV%7CW%2CW-%3EV%7CW%29forallL%2CW-instance-method">#</a>
       </div>
       
       <br/>
@@ -2148,13 +2526,46 @@ stm                         <span class="c"># =&gt; {&quot;foo&quot; =&gt; &quot
       </div>
     </div>
   
-    <div class="entry-detail" id="merge(other:Enumerable(Tuple(L)),&amp;:K,V,W-&gt;V|W)forallL-instance-method">
+    <div class="entry-detail" id="merge(other:Enumerable(A(Tuple(L,W))),&amp;:L,V|W,W-&gt;V|W)forallA,L,W-instance-method">
+      <div class="signature">
+
+        def <strong>merge</strong>(other : Enumerable(A(Tuple(L, W))), & : L, V | W, W -> V | W) forall A, L, W
+
+        <a class="method-permalink" href="#merge%28other%3AEnumerable%28A%28Tuple%28L%2CW%29%29%29%2C%26%3AL%2CV%7CW%2CW-%3EV%7CW%29forallA%2CL%2CW-instance-method">#</a>
+      </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="merge(other:Enumerable(L),&amp;:L,V|L,L-&gt;V|L)forallL-instance-method">
       <div class="signature">
         
-        def <strong>merge</strong>(other : Enumerable(Tuple(L)), & : K, V, W -> V | W) forall L
+        def <strong>merge</strong>(other : Enumerable(L), & : L, V | L, L -> V | L) forall L
 
-        <a class="method-permalink" href="#merge%28other%3AEnumerable%28Tuple%28L%29%29%2C%26%3AK%2CV%2CW-%3EV%7CW%29forallL-instance-method">#</a>
+        <a class="method-permalink" href="#merge%28other%3AEnumerable%28L%29%2C%26%3AL%2CV%7CL%2CL-%3EV%7CL%29forallL-instance-method">#</a>
       </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="merge!(other:Hash):self-instance-method">
+      <div class="signature">
+
+        def <strong>merge!</strong>(other : Hash) : <span class="k">self</span>
+
+        <a class="method-permalink" href="#merge%21%28other%3AHash%29%3Aself-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Adds the entries of a hash, replacing any existing values.</p>
+        </div>
       
       <br/>
       <div>
@@ -2162,14 +2573,19 @@ stm                         <span class="c"># =&gt; {&quot;foo&quot; =&gt; &quot
       </div>
     </div>
   
-    <div class="entry-detail" id="merge(other:Enumerable(A(Tuple(L,W))),&amp;:K,V,W-&gt;V|W)forallA,L,W-instance-method">
+    <div class="entry-detail" id="merge!(other:SplayTreeMap):self-instance-method">
       <div class="signature">
         
-        def <strong>merge</strong>(other : Enumerable(A(Tuple(L, W))), & : K, V, W -> V | W) forall A, L, W
+        def <strong>merge!</strong>(other : <a href="SplayTreeMap.html">SplayTreeMap</a>) : <span class="k">self</span>
 
-        <a class="method-permalink" href="#merge%28other%3AEnumerable%28A%28Tuple%28L%2CW%29%29%29%2C%26%3AK%2CV%2CW-%3EV%7CW%29forallA%2CL%2CW-instance-method">#</a>
+        <a class="method-permalink" href="#merge%21%28other%3ASplayTreeMap%29%3Aself-instance-method">#</a>
       </div>
       
+        <div class="doc">
+
+          <p>Adds the entries of a hash, replacing any existing values.</p>
+        </div>
+
       <br/>
       <div>
         
@@ -2263,6 +2679,51 @@ stm[<span class="n">7</span>] <span class="c"># =&gt; 343</span>
       </div>
     </div>
   
+    <div class="entry-detail" id="merge!(other:SplayTreeMap,&amp;)-instance-method">
+      <div class="signature">
+
+        def <strong>merge!</strong>(other : <a href="SplayTreeMap.html">SplayTreeMap</a>, &)
+
+        <a class="method-permalink" href="#merge%21%28other%3ASplayTreeMap%2C%26%29-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Adds the contents of <em>other</em> to this <code><a href="SplayTreeMap.html">SplayTreeMap</a></code>.</p>
+<p>For Array-like structures, which return a single value to the block passed
+to <code><a href="SplayTreeMap.html#each%28%26%3ATuple%28K%2CV%29-%3E%29%3ANil-instance-method">#each</a></code>, that value will be used for both the key and the value.</p>
+<p>For Array-like structures, where each array element is a two value Tuple,
+the first value of the Tuple will be the key, and the second will be the
+value.</p>
+<p>For Hash-like structures, which pass a key/value tuple into the <code><a href="SplayTreeMap.html#each%28%26%3ATuple%28K%2CV%29-%3E%29%3ANil-instance-method">#each</a></code>,
+the key and value will be used for the key and value in the tree entry.</p>
+<p>If a Tuple is passed into the <code><a href="SplayTreeMap.html#each%28%26%3ATuple%28K%2CV%29-%3E%29%3ANil-instance-method">#each</a></code> that has more or fewer than 2 elements,
+the key for the tree entry will come from the first element in the Tuple, and
+the value will come from the last element in the Tuple.</p>
+<pre><code class="language-crystal">a <span class="o">=</span> <span class="o">[]</span> <span class="k">of</span> <span class="t">Int32</span>
+<span class="n">10</span>.times {<span class="o">|</span>x<span class="o">|</span> a <span class="o">&lt;&lt;</span> x}
+stm <span class="o">=</span> <span class="t">SplayTreeMap</span>(<span class="t">Int32</span>, <span class="t">Int32</span>).new({<span class="n">6</span> <span class="o">=&gt;</span> <span class="n">0</span>, <span class="n">11</span> <span class="o">=&gt;</span> <span class="n">0</span>}).merge!(a)
+stm[<span class="n">11</span>] <span class="c"># =&gt; 0</span>
+stm[<span class="n">6</span>]  <span class="c"># =&gt; 6</span>
+
+h <span class="o">=</span> {} <span class="k">of</span> <span class="t">Int32</span> <span class="o">=&gt;</span> <span class="t">Int32</span>
+<span class="n">10</span>.times {<span class="o">|</span>x<span class="o">|</span> h[x] <span class="o">=</span> x<span class="o">**</span><span class="n">2</span>}
+stm <span class="o">=</span> <span class="t">SplayTreeMap</span>(<span class="t">Int32</span>, <span class="t">Int32</span>).new.merge!(h)
+stm[<span class="n">6</span>] <span class="c"># =&gt; 36</span>
+
+stm <span class="o">=</span> <span class="t">SplayTreeMap</span>(<span class="t">Int32</span>, <span class="t">Int32</span>).new.merge!({ {<span class="n">4</span>,<span class="n">16</span>},{<span class="n">5</span>},{<span class="n">7</span>,<span class="n">49</span>,<span class="n">343</span>} })
+stm[<span class="n">4</span>] <span class="c"># =&gt; 16</span>
+stm[<span class="n">5</span>] <span class="c"># =&gt; 5</span>
+stm[<span class="n">7</span>] <span class="c"># =&gt; 343</span>
+</code></pre>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
     <div class="entry-detail" id="min(limit)-instance-method">
       <div class="signature">
         
@@ -2306,10 +2767,8 @@ stm[<span class="n">7</span>] <span class="c"># =&gt; 343</span>
       
         <div class="doc">
           
-          <p>Obtain a key without splaying. This is much faster than using <code><a href="SplayTreeMap.html#%5B%5D%28key%3AK%29-instance-method">#[]</a></code> but the
-lack of a splay operation means that the accessed value will not move closer
-to the root of the tree, which bypasses the normal optimization behavior of
-Splay Trees.</p>
+          <p>Finds a key without rotating the tree. A successful lookup still records
+an access for pruning and CLOCK eviction.</p>
 <p>A KeyError will be raised if the key can not be found in the tree.</p>
         </div>
       
@@ -2329,10 +2788,29 @@ Splay Trees.</p>
       
         <div class="doc">
           
-          <p>This method takes a block that accepts key/value pairs from the tree. It will be
-called once for every key/value pair that is pruned from the tree. This could be
-used to log items that are eliminate from a cache, or to move eliminated items
-into a secondard cache, for example.</p>
+          <p>Registers a block to receive the key and value of each evicted entry.
+The block runs synchronously under the map's lock after the whole batch
+has been removed. The first callback exception, if any, is raised after
+the rest of the batch has been reported.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="pretty_print(pp):Nil-instance-method">
+      <div class="signature">
+
+        def <strong>pretty_print</strong>(pp) : Nil
+
+        <a class="method-permalink" href="#pretty_print%28pp%29%3ANil-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Renders the tree with <code>PrettyPrint</code>, using the map's key order.</p>
         </div>
       
       <br/>
@@ -2341,17 +2819,17 @@ into a secondard cache, for example.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="proper_subset_of?(other:SplayTreeMap):Bool-instance-method">
+    <div class="entry-detail" id="proper_subset_of?(other:SplayTreeMap|Hash):Bool-instance-method">
       <div class="signature">
         
-        def <strong>proper_subset_of?</strong>(other : <a href="SplayTreeMap.html">SplayTreeMap</a>) : Bool
+        def <strong>proper_subset_of?</strong>(other : <a href="SplayTreeMap.html">SplayTreeMap</a> | Hash) : Bool
 
-        <a class="method-permalink" href="#proper_subset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method">#</a>
+        <a class="method-permalink" href="#proper_subset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Returns <code>true</code> if <code>self</code> is a <code><a href="SplayTreeMap.html#subset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method">#subset_of?</a></code> <em>other</em> AND strictly smaller.</p>
+          <p>Returns <code>true</code> if <code>self</code> is a <code><a href="SplayTreeMap.html#subset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method">#subset_of?</a></code> <em>other</em> AND strictly smaller.</p>
         </div>
       
       <br/>
@@ -2360,17 +2838,17 @@ into a secondard cache, for example.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="proper_superset_of?(other:SplayTreeMap):Bool-instance-method">
+    <div class="entry-detail" id="proper_superset_of?(other:SplayTreeMap|Hash):Bool-instance-method">
       <div class="signature">
         
-        def <strong>proper_superset_of?</strong>(other : <a href="SplayTreeMap.html">SplayTreeMap</a>) : Bool
+        def <strong>proper_superset_of?</strong>(other : <a href="SplayTreeMap.html">SplayTreeMap</a> | Hash) : Bool
 
-        <a class="method-permalink" href="#proper_superset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method">#</a>
+        <a class="method-permalink" href="#proper_superset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Returns <code>true</code> if <em>other</em> is a <code><a href="SplayTreeMap.html#proper_subset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method">#proper_subset_of?</a></code> <code>self</code>.</p>
+          <p>Returns <code>true</code> if <em>other</em> is a <code><a href="SplayTreeMap.html#proper_subset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method">#proper_subset_of?</a></code> <code>self</code>.</p>
         </div>
       
       <br/>
@@ -2379,21 +2857,19 @@ into a secondard cache, for example.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="prune-instance-method">
+    <div class="entry-detail" id="prune:Nil-instance-method">
       <div class="signature">
         
-        def <strong>prune</strong>
+        def <strong>prune</strong> : Nil
 
-        <a class="method-permalink" href="#prune-instance-method">#</a>
+        <a class="method-permalink" href="#prune%3ANil-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>This will remove all of the leaves at the end of the tree branches.
-That is, every node that does not have any children. This will tend
-to remove the least used elements from the tree.
-This function is expensive, as implemented, as it must walk every
-node in the tree.</p>
+          <p>Removes the leaves that have had no successful keyed lookup or write since the
+preceding call to <code><a href="SplayTreeMap.html#prune%3ANil-instance-method">#prune</a></code>. The first call on a populated map sets the baseline.
+Nodes that become leaves during this pass are considered on the next pass.</p>
         </div>
       
       <br/>
@@ -2474,12 +2950,34 @@ stm.put_if_absent(<span class="n">1</span>) { <span class="o">|</span>k<span cla
       </div>
     </div>
   
-    <div class="entry-detail" id="reject(&amp;:K,V-&gt;_)-instance-method">
+    <div class="entry-detail" id="rehash:Nil-instance-method">
       <div class="signature">
         
-        def <strong>reject</strong>(& : K, V -> _)
+        def <strong>rehash</strong> : Nil
 
-        <a class="method-permalink" href="#reject%28%26%3AK%2CV-%3E_%29-instance-method">#</a>
+        <a class="method-permalink" href="#rehash%3ANil-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Rebuilds the tree from the current keys. Useful when mutable keys have been
+modified post-insertion in a way that affects <code>&lt;=&gt;</code> ordering. Tree traversal
+is performed first; if the existing tree is too corrupted for traversal to
+be sensible, this method cannot help.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="reject(&amp;:K,V-&gt;_):SplayTreeMap(K,V)-instance-method">
+      <div class="signature">
+
+        def <strong>reject</strong>(& : K, V -> _) : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V)
+
+        <a class="method-permalink" href="#reject%28%26%3AK%2CV-%3E_%29%3ASplayTreeMap%28K%2CV%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2496,12 +2994,12 @@ stm.reject { <span class="o">|</span>k, v<span class="o">|</span> v <span class=
       </div>
     </div>
   
-    <div class="entry-detail" id="reject(keys:Array|Tuple)-instance-method">
+    <div class="entry-detail" id="reject(keys:Enumerable):SplayTreeMap(K,V)-instance-method">
       <div class="signature">
         
-        def <strong>reject</strong>(keys : Array | Tuple)
+        def <strong>reject</strong>(keys : Enumerable) : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V)
 
-        <a class="method-permalink" href="#reject%28keys%3AArray%7CTuple%29-instance-method">#</a>
+        <a class="method-permalink" href="#reject%28keys%3AEnumerable%29%3ASplayTreeMap%28K%2CV%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2537,18 +3035,18 @@ h <span class="c"># =&gt; {&quot;b&quot; =&gt; 2, &quot;d&quot; =&gt; 4}</span><
       </div>
     </div>
   
-    <div class="entry-detail" id="reject!(&amp;:K,V-&gt;_)-instance-method">
+    <div class="entry-detail" id="reject!(&amp;:K,V-&gt;_):self-instance-method">
       <div class="signature">
         
-        def <strong>reject!</strong>(& : K, V -> _)
+        def <strong>reject!</strong>(& : K, V -> _) : <span class="k">self</span>
 
-        <a class="method-permalink" href="#reject%21%28%26%3AK%2CV-%3E_%29-instance-method">#</a>
+        <a class="method-permalink" href="#reject%21%28%26%3AK%2CV-%3E_%29%3Aself-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Equivalent to <code><a href="SplayTreeMap.html#reject%28%26%3AK%2CV-%3E_%29-instance-method">SplayTreeMap#reject</a></code>, but modifies the current object rather than
-returning a new one. Returns <code>nil</code> if no changes were made.</p>
+          <p>Equivalent to <code><a href="SplayTreeMap.html#reject%28%26%3AK%2CV-%3E_%29%3ASplayTreeMap%28K%2CV%29-instance-method">SplayTreeMap#reject</a></code>, but modifies the current object rather than
+returning a new one. Returns this map.</p>
         </div>
       
       <br/>
@@ -2557,12 +3055,12 @@ returning a new one. Returns <code>nil</code> if no changes were made.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="reject!(keys:Array|Tuple)-instance-method">
+    <div class="entry-detail" id="reject!(keys:Enumerable):self-instance-method">
       <div class="signature">
         
-        def <strong>reject!</strong>(keys : Array | Tuple)
+        def <strong>reject!</strong>(keys : Enumerable) : <span class="k">self</span>
 
-        <a class="method-permalink" href="#reject%21%28keys%3AArray%7CTuple%29-instance-method">#</a>
+        <a class="method-permalink" href="#reject%21%28keys%3AEnumerable%29%3Aself-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2612,12 +3110,12 @@ h <span class="c"># =&gt; {&quot;b&quot; =&gt; 2, &quot;d&quot; =&gt; 4}</span><
       </div>
     </div>
   
-    <div class="entry-detail" id="select(&amp;:K,V-&gt;_)-instance-method">
+    <div class="entry-detail" id="select(&amp;:K,V-&gt;_):SplayTreeMap(K,V)-instance-method">
       <div class="signature">
         
-        def <strong>select</strong>(& : K, V -> _)
+        def <strong>select</strong>(& : K, V -> _) : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V)
 
-        <a class="method-permalink" href="#select%28%26%3AK%2CV-%3E_%29-instance-method">#</a>
+        <a class="method-permalink" href="#select%28%26%3AK%2CV-%3E_%29%3ASplayTreeMap%28K%2CV%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2634,12 +3132,12 @@ h.<span class="k">select</span> { <span class="o">|</span>k, v<span class="o">|<
       </div>
     </div>
   
-    <div class="entry-detail" id="select(keys:Array|Tuple)-instance-method">
+    <div class="entry-detail" id="select(keys:Enumerable):SplayTreeMap(K,V)-instance-method">
       <div class="signature">
         
-        def <strong>select</strong>(keys : Array | Tuple)
+        def <strong>select</strong>(keys : Enumerable) : <a href="SplayTreeMap.html">SplayTreeMap</a>(K, V)
 
-        <a class="method-permalink" href="#select%28keys%3AArray%7CTuple%29-instance-method">#</a>
+        <a class="method-permalink" href="#select%28keys%3AEnumerable%29%3ASplayTreeMap%28K%2CV%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2678,17 +3176,41 @@ h.<span class="k">select</span> { <span class="o">|</span>k, v<span class="o">|<
       </div>
     </div>
   
-    <div class="entry-detail" id="select!(&amp;:K,V-&gt;_)-instance-method">
+    <div class="entry-detail" id="select!(&amp;:K,V-&gt;_):self-instance-method">
+      <div class="signature">
+
+        def <strong>select!</strong>(& : K, V -> _) : <span class="k">self</span>
+
+        <a class="method-permalink" href="#select%21%28%26%3AK%2CV-%3E_%29%3Aself-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Keeps entries for which the block is truthy and returns this map.</p>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="select!(keys:Indexable):self-instance-method">
       <div class="signature">
         
-        def <strong>select!</strong>(& : K, V -> _)
+        def <strong>select!</strong>(keys : Indexable) : <span class="k">self</span>
 
-        <a class="method-permalink" href="#select%21%28%26%3AK%2CV-%3E_%29-instance-method">#</a>
+        <a class="method-permalink" href="#select%21%28keys%3AIndexable%29%3Aself-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Equivalent to <code>Hash#select</code> but makes modification on the current object rather that returning a new one. Returns <code>nil</code> if no changes were made</p>
+          <p>Removes every element except the given ones.</p>
+<pre><code class="language-crystal">h1 <span class="o">=</span> {<span class="s">&quot;a&quot;</span> <span class="o">=&gt;</span> <span class="n">1</span>, <span class="s">&quot;b&quot;</span> <span class="o">=&gt;</span> <span class="n">2</span>, <span class="s">&quot;c&quot;</span> <span class="o">=&gt;</span> <span class="n">3</span>, <span class="s">&quot;d&quot;</span> <span class="o">=&gt;</span> <span class="n">4</span>}.select!({<span class="s">&quot;a&quot;</span>, <span class="s">&quot;c&quot;</span>})
+h2 <span class="o">=</span> {<span class="s">&quot;a&quot;</span> <span class="o">=&gt;</span> <span class="n">1</span>, <span class="s">&quot;b&quot;</span> <span class="o">=&gt;</span> <span class="n">2</span>, <span class="s">&quot;c&quot;</span> <span class="o">=&gt;</span> <span class="n">3</span>, <span class="s">&quot;d&quot;</span> <span class="o">=&gt;</span> <span class="n">4</span>}.select!(<span class="s">&quot;a&quot;</span>, <span class="s">&quot;c&quot;</span>)
+h3 <span class="o">=</span> {<span class="s">&quot;a&quot;</span> <span class="o">=&gt;</span> <span class="n">1</span>, <span class="s">&quot;b&quot;</span> <span class="o">=&gt;</span> <span class="n">2</span>, <span class="s">&quot;c&quot;</span> <span class="o">=&gt;</span> <span class="n">3</span>, <span class="s">&quot;d&quot;</span> <span class="o">=&gt;</span> <span class="n">4</span>}.select!([<span class="s">&quot;a&quot;</span>, <span class="s">&quot;c&quot;</span>])
+h1 <span class="o">==</span> h2 <span class="o">==</span> h3 <span class="c"># =&gt; true</span>
+h1             <span class="c"># =&gt; {&quot;a&quot; =&gt; 1, &quot;c&quot; =&gt; 3}</span></code></pre>
         </div>
       
       <br/>
@@ -2697,12 +3219,12 @@ h.<span class="k">select</span> { <span class="o">|</span>k, v<span class="o">|<
       </div>
     </div>
   
-    <div class="entry-detail" id="select!(keys:Array|Tuple)-instance-method">
+    <div class="entry-detail" id="select!(keys:Enumerable):self-instance-method">
       <div class="signature">
         
-        def <strong>select!</strong>(keys : Array | Tuple)
+        def <strong>select!</strong>(keys : Enumerable) : <span class="k">self</span>
 
-        <a class="method-permalink" href="#select%21%28keys%3AArray%7CTuple%29-instance-method">#</a>
+        <a class="method-permalink" href="#select%21%28keys%3AEnumerable%29%3Aself-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2806,12 +3328,12 @@ Yields to the block (and returns its value) if the tree is empty.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="size-instance-method">
+    <div class="entry-detail" id="size:Int32-instance-method">
       <div class="signature">
         
-        def <strong>size</strong>
+        def <strong>size</strong> : Int32
 
-        <a class="method-permalink" href="#size-instance-method">#</a>
+        <a class="method-permalink" href="#size%3AInt32-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2825,12 +3347,12 @@ Yields to the block (and returns its value) if the tree is empty.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="subset_of?(other:SplayTreeMap):Bool-instance-method">
+    <div class="entry-detail" id="subset_of?(other:SplayTreeMap|Hash):Bool-instance-method">
       <div class="signature">
         
-        def <strong>subset_of?</strong>(other : <a href="SplayTreeMap.html">SplayTreeMap</a>) : Bool
+        def <strong>subset_of?</strong>(other : <a href="SplayTreeMap.html">SplayTreeMap</a> | Hash) : Bool
 
-        <a class="method-permalink" href="#subset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method">#</a>
+        <a class="method-permalink" href="#subset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2845,17 +3367,17 @@ An equal-sized identical tree is a subset of itself.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="superset_of?(other:SplayTreeMap):Bool-instance-method">
+    <div class="entry-detail" id="superset_of?(other:SplayTreeMap|Hash):Bool-instance-method">
       <div class="signature">
         
-        def <strong>superset_of?</strong>(other : <a href="SplayTreeMap.html">SplayTreeMap</a>) : Bool
+        def <strong>superset_of?</strong>(other : <a href="SplayTreeMap.html">SplayTreeMap</a> | Hash) : Bool
 
-        <a class="method-permalink" href="#superset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method">#</a>
+        <a class="method-permalink" href="#superset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Returns <code>true</code> if <em>other</em> is a <code><a href="SplayTreeMap.html#subset_of%3F%28other%3ASplayTreeMap%29%3ABool-instance-method">#subset_of?</a></code> <code>self</code>.</p>
+          <p>Returns <code>true</code> if <em>other</em> is a <code><a href="SplayTreeMap.html#subset_of%3F%28other%3ASplayTreeMap%7CHash%29%3ABool-instance-method">#subset_of?</a></code> <code>self</code>.</p>
         </div>
       
       <br/>
@@ -2864,12 +3386,12 @@ An equal-sized identical tree is a subset of itself.</p>
       </div>
     </div>
   
-    <div class="entry-detail" id="to_a-instance-method">
+    <div class="entry-detail" id="to_a:Array(Tuple(K,V))-instance-method">
       <div class="signature">
         
-        def <strong>to_a</strong>
+        def <strong>to_a</strong> : Array(Tuple(K, V))
 
-        <a class="method-permalink" href="#to_a-instance-method">#</a>
+        <a class="method-permalink" href="#to_a%3AArray%28Tuple%28K%2CV%29%29-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -2887,6 +3409,28 @@ stm <span class="o">==</span> stm2 <span class="c"># =&gt; true</span></code></p
       </div>
     </div>
   
+    <div class="entry-detail" id="to_a(&amp;:Tuple(K,V)-&gt;U):Array(U)forallU-instance-method">
+      <div class="signature">
+
+        def <strong>to_a</strong>(& : Tuple(K, V) -> U) : Array(U) forall U
+
+        <a class="method-permalink" href="#to_a%28%26%3ATuple%28K%2CV%29-%3EU%29%3AArray%28U%29forallU-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Returns an <code>Array</code> of the results of yielding each {K, V} tuple to the block.
+Order matches in-order traversal of the tree.</p>
+<pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>.new({<span class="s">&quot;first&quot;</span> <span class="o">=&gt;</span> <span class="s">&quot;foo&quot;</span>, <span class="s">&quot;last&quot;</span> <span class="o">=&gt;</span> <span class="s">&quot;bar&quot;</span>})
+stm.to_a { <span class="o">|</span>_k, v<span class="o">|</span> v.capitalize } <span class="c"># =&gt; [&quot;Bar&quot;, &quot;Foo&quot;]</span></code></pre>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
     <div class="entry-detail" id="to_h-instance-method">
       <div class="signature">
         
@@ -2950,20 +3494,21 @@ stm  <span class="c"># =&gt; {&quot;1&quot; =&gt; &quot;1&quot;, &quot;2&quot; =
       </div>
     </div>
   
-    <div class="entry-detail" id="transform_keys(&amp;:K-&gt;K2)forallK2-instance-method">
+    <div class="entry-detail" id="transform_keys(&amp;:K,V-&gt;K2)forallK2-instance-method">
       <div class="signature">
         
-        def <strong>transform_keys</strong>(& : K -> K2) forall K2
+        def <strong>transform_keys</strong>(& : K, V -> K2) forall K2
 
-        <a class="method-permalink" href="#transform_keys%28%26%3AK-%3EK2%29forallK2-instance-method">#</a>
+        <a class="method-permalink" href="#transform_keys%28%26%3AK%2CV-%3EK2%29forallK2-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Returns a new <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with all keys converted using the block operation.
-The block can change a type of keys.</p>
+          <p>Returns a new <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with all keys converted using the block.
+The block yields the key and value; it may return a key of any type.</p>
 <pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>.new({<span class="n">:a</span> <span class="o">=&gt;</span> <span class="n">1</span>, <span class="n">:b</span> <span class="o">=&gt;</span> <span class="n">2</span>, <span class="n">:c</span> <span class="o">=&gt;</span> <span class="n">3</span>})
-stm.transform_keys { <span class="o">|</span>key<span class="o">|</span> key.to_s } <span class="c"># =&gt; {&quot;a&quot; =&gt; 1, &quot;b&quot; =&gt; 2, &quot;c&quot; =&gt; 3}</span></code></pre>
+stm.transform_keys { <span class="o">|</span>key<span class="o">|</span> key.to_s }                <span class="c"># =&gt; {&quot;a&quot; =&gt; 1, &quot;b&quot; =&gt; 2, &quot;c&quot; =&gt; 3}</span>
+stm.transform_keys { <span class="o">|</span>key, value<span class="o">|</span> key.to_s <span class="o">*</span> value } <span class="c"># =&gt; {&quot;a&quot; =&gt; 1, &quot;bb&quot; =&gt; 2, &quot;ccc&quot; =&gt; 3}</span></code></pre>
         </div>
       
       <br/>
@@ -2972,20 +3517,44 @@ stm.transform_keys { <span class="o">|</span>key<span class="o">|</span> key.to_
       </div>
     </div>
   
-    <div class="entry-detail" id="transform_values(&amp;:V-&gt;V2)forallV2-instance-method">
+    <div class="entry-detail" id="transform_keys!(&amp;:K,V-&gt;K):self-instance-method">
       <div class="signature">
         
-        def <strong>transform_values</strong>(& : V -> V2) forall V2
+        def <strong>transform_keys!</strong>(& : K, V -> K) : <span class="k">self</span>
 
-        <a class="method-permalink" href="#transform_values%28%26%3AV-%3EV2%29forallV2-instance-method">#</a>
+        <a class="method-permalink" href="#transform_keys%21%28%26%3AK%2CV-%3EK%29%3Aself-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>Returns a new SplayTreeMap with all values converted using the block operation.
-The block can change a type of values.</p>
+          <p>Destructively transforms keys using the block. The block yields key and value
+and must return a key of the same type <code>K</code>. Returns <code>self</code>.</p>
+<pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>.new({<span class="s">&quot;a&quot;</span> <span class="o">=&gt;</span> <span class="n">1</span>, <span class="s">&quot;b&quot;</span> <span class="o">=&gt;</span> <span class="n">2</span>})
+stm.transform_keys! { <span class="o">|</span>key<span class="o">|</span> key.upcase }
+stm <span class="c"># =&gt; {&quot;A&quot; =&gt; 1, &quot;B&quot; =&gt; 2}</span></code></pre>
+        </div>
+
+      <br/>
+      <div>
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="transform_values(&amp;:V,K-&gt;V2)forallV2-instance-method">
+      <div class="signature">
+
+        def <strong>transform_values</strong>(& : V, K -> V2) forall V2
+
+        <a class="method-permalink" href="#transform_values%28%26%3AV%2CK-%3EV2%29forallV2-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Returns a new <code><a href="SplayTreeMap.html">SplayTreeMap</a></code> with all values converted using the block.
+The block yields the value and key; it may return a value of any type.</p>
 <pre><code class="language-crystal">stm <span class="o">=</span> <span class="t">SplayTreeMap</span>.new({<span class="n">:a</span> <span class="o">=&gt;</span> <span class="n">1</span>, <span class="n">:b</span> <span class="o">=&gt;</span> <span class="n">2</span>, <span class="n">:c</span> <span class="o">=&gt;</span> <span class="n">3</span>})
-stm.transform_values { <span class="o">|</span>value<span class="o">|</span> value <span class="o">+</span> <span class="n">1</span> } <span class="c"># =&gt; {:a =&gt; 2, :b =&gt; 3, :c =&gt; 4}</span></code></pre>
+stm.transform_values { <span class="o">|</span>value<span class="o">|</span> value <span class="o">+</span> <span class="n">1</span> }             <span class="c"># =&gt; {:a =&gt; 2, :b =&gt; 3, :c =&gt; 4}</span>
+stm.transform_values { <span class="o">|</span>value, key<span class="o">|</span> <span class="s">&quot;</span><span class="i">#{</span>key<span class="i">}</span><span class="s"></span><span class="i">#{</span>value<span class="i">}</span><span class="s">&quot;</span> } <span class="c"># =&gt; {:a =&gt; &quot;a1&quot;, :b =&gt; &quot;b2&quot;, :c =&gt; &quot;c3&quot;}</span></code></pre>
         </div>
       
       <br/>
@@ -2994,12 +3563,12 @@ stm.transform_values { <span class="o">|</span>value<span class="o">|</span> val
       </div>
     </div>
   
-    <div class="entry-detail" id="transform_values!(&amp;blk:V,K-&gt;V):self-instance-method">
+    <div class="entry-detail" id="transform_values!(&amp;:V,K-&gt;V):self-instance-method">
       <div class="signature">
         
-        def <strong>transform_values!</strong>(&blk : V, K -> V) : <span class="k">self</span>
+        def <strong>transform_values!</strong>(& : V, K -> V) : <span class="k">self</span>
 
-        <a class="method-permalink" href="#transform_values%21%28%26blk%3AV%2CK-%3EV%29%3Aself-instance-method">#</a>
+        <a class="method-permalink" href="#transform_values%21%28%26%3AV%2CK-%3EV%29%3Aself-instance-method">#</a>
       </div>
       
         <div class="doc">
@@ -3120,6 +3689,11 @@ stm.values_at?(<span class="s">&quot;a&quot;</span>, <span class="s">&quot;d&quo
         <a class="method-permalink" href="#was_pruned%3F%3ABool-instance-method">#</a>
       </div>
       
+        <div class="doc">
+
+          <p>Reports whether the last write, capacity change, or prune evicted entries.</p>
+        </div>
+
       <br/>
       <div>
         

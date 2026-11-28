@@ -1,5 +1,5 @@
 name: splay_tree_map
-version: 0.4.0
+version: 1.0.0
 
 authors:
   - Kirk Haines <wyhaines@gmail.com>
@@ -8,7 +8,11 @@ crystal: "*"
 
 license: "Apache 2.0"
 
+targets:
+  ameba:
+    main: lib/ameba/bin/ameba.cr
+
 development_dependencies:
   ameba:
     github: crystal-ameba/ameba
-    version: ~> 1.6.1
+    version: ~> 1.7.0

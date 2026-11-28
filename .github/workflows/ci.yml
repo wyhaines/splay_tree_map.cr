@@ -23,4 +23,6 @@ jobs:
     - name: Format Linting
       run: crystal tool format --check
     - name: Run Ameba
-      run: bin/ameba
+      run: |
+        shards build ameba
+        bin/ameba

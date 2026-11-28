@@ -1,10 +1,9 @@
 require "mutex"
 require "./version"
 
-# A splay tree is a type of binary search tree that self organizes so that the
-# most frequently accessed items tend to be towards the root of the tree, where
-# they can be accessed more quickly.
-
+# A splay tree is a self-adjusting binary search tree. A splaying lookup moves
+# the accessed key to the root, where it can be accessed more quickly.
+#
 # This implementation provides a hash-like interface, representing a key-value
 # mapping, similar to a dictionary. Like a Hash, the primary operations are
 # storing a key-value association (`#[]=`), retrieving a value that is associated
@@ -13,9 +12,8 @@ require "./version"
 # Keys are unique within the tree, so assigning to the same key twice will cause
 # the old value to be overwritten by the new value.
 #
-# This implementation of a Splay Tree also provides a couple features that are not
-# typically found in Splay Trees -- efficient removal of the items that are generally
-# least frequently accessed (`#prune()`), and an extra fast search option (`#obtain`).
+# The map supports access-based leaf pruning (`#prune`), bounded caching with
+# CLOCK eviction (`#maxsize=`), and lookups without tree rotations (`#obtain`).
 #
 # ```
 # # Create a new SplayTreeMap with both keys and values typed as Strings.
@@ -31,9 +29,9 @@ require "./version"
 #   puts stm["this"]
 # end
 #
-# # Unlike a Hash, attempting to access a key that isn't present simply returns a nil.
+# # Use []? to return nil for an absent key.
 #
-# puts stm["Gone West"] # => nil
+# puts stm["Gone West"]? # => nil
 #
 # # Remove a key from the tree.
 #
@@ -43,26 +41,28 @@ require "./version"
 #
 # entry = stm.obtain("something") # This finds, but doesn't splay.
 #
-# # Remove the elements of the tree which are likely to be the least accessed elements.
-#
-# stm.prune # remove all leaves
-#
-# # SplayTreeMap is (mostly) threadsafe
-#
-# As of Crystal 1.0.0, a Hash is not thread safe, by default. A SplayTreeMap is.
+# # Establish a baseline for pruning.
+# stm.prune
+# # Later, prune leaves that haven't been accessed since that baseline.
+# stm.prune
 # ```
 #
-# ### Intentional gaps relative to `Hash`
+# Lookup, mutation, and block-based iteration synchronize on the map. Keep
+# the tree stable while using one of the iterators returned by `each`,
+# `each_key`, or `each_value`.
 #
-# A `SplayTreeMap` mirrors most of `Hash`'s public API, but a few methods are
-# intentionally omitted because they have no consistent meaning for a tree
-# ordered by `<=>`:
+# ### Compatibility with `Hash`
 #
-# - `compare_by_identity` / `compare_by_identity?` — a tree orders by `<=>`,
-#   not equality, so swapping in identity comparison would break the BST
-#   invariant.
-# - The `initial_capacity` constructor argument — a tree has no pre-sized
-#   storage to size up front.
+# The map exposes the core `Hash` API. Constructors accept the
+# `initial_capacity` hint. Each tree node is allocated on insertion.
+#
+# Iteration, `first_key`, `last_key`, and `shift` follow key order. In
+# value mode, custom key types provide `<=>`. Primitive numeric keys are
+# compared by value across types. Other combinations are grouped by type.
+# In identity mode, keys that expose `object_id` are ordered by that ID.
+#
+# `min` and `max` query keys. `to_h` produces a native `Hash` for callers
+# that require that concrete type.
 #
 # This implementation was originally derived from the incomplete and broken implementation
 # in the Crystalline shard found at https://github.com/jtomschroeder/crystalline
@@ -74,19 +74,37 @@ class SplayTreeMap(K, V)
 
   private class Unk; end
 
-  getter? was_pruned : Bool = false
-
+  @was_pruned : Bool = false
   @maxsize : UInt64? = nil
   @lock = Mutex.new(protection: Mutex::Protection::Reentrant)
   @root : Node(K, V)? = nil
   @size : Int32 = 0
   @header : Node(K, V) = Node(K, V).new(nil, nil)
+  @access_sequence : UInt64 = 0
+  @last_prune : UInt64 = 0
+  @clock_head : Node(K, V)?
+  @clock_tail : Node(K, V)?
+  @clock_hand : Node(K, V)?
+  @iteration_depth : Int32 = 0
+  @compare_by_identity : Bool = false
   @block : (SplayTreeMap(K, V), K -> V)?
   @on_prune : (K, V ->)?
 
   # Creates an empty `SplayTreeMap`.
   def initialize
     @block = nil
+  end
+
+  # Creates an empty map with an optional missing-key proc. Accepts Hash's
+  # preallocation hint. Tree nodes are allocated as keys are inserted.
+  def initialize(block : (SplayTreeMap(K, V), K -> V)? = nil, *, initial_capacity)
+    initial_capacity.try &.to_i32
+    @block = block
+  end
+
+  # Creates an empty map with a missing-key proc.
+  def initialize(block : (SplayTreeMap(K, V), K -> V))
+    @block = block
   end
 
   # Creates a new empty `SplayTreeMap` with a *block* that is called when a key is
@@ -99,9 +117,13 @@ class SplayTreeMap(K, V)
   # stm["a"] << 3
   # puts stm.inspect # => [1,2,3]
   # ```
-  def initialize(seed : Enumerable({K, V})? | Iterable({K, V})? = nil, block : (SplayTreeMap(K, V), K -> V)? = nil)
+  def initialize(seed : Enumerable({K, V}) | Iterable({K, V}), block : (SplayTreeMap(K, V), K -> V)? = nil)
     @block = block
-    self.merge!(seed) if seed
+    if seed.is_a?(Enumerable)
+      seed.each { |key, value| self[key] = value }
+    else
+      seed.each.each { |key, value| self[key] = value }
+    end
   end
 
   # Creates a new empty `SplayTreeMap` with a *block* that is called when a key is
@@ -115,7 +137,12 @@ class SplayTreeMap(K, V)
   # puts stm.inspect # => [1,2,3]
   # ```
   def self.new(seed : Enumerable({K, V})? | Iterable({K, V})? = nil, &block : (SplayTreeMap(K, V), K -> V))
-    new(seed: seed, block: block)
+    seed ? new(seed, block: block) : new(block)
+  end
+
+  # Creates an empty map with a missing-key block and a capacity hint.
+  def self.new(initial_capacity, &block : (SplayTreeMap(K, V), K -> V))
+    new(block, initial_capacity: initial_capacity)
   end
 
   # Creates a new empty `SplayTreeMap` with a default return value for any missing key.
@@ -124,8 +151,25 @@ class SplayTreeMap(K, V)
   # stm = SplayTreeMap(String, String).new("Unknown")
   # stm["xyzzy"] # => "Unknown"
   # ```
-  def self.new(default_value : V)
-    new { default_value }
+  def self.new(default_value : V, initial_capacity = nil)
+    new(initial_capacity: initial_capacity) { default_value }
+  end
+
+  # Treats a positional `nil` as the missing-key default for nilable values.
+  def self.new(default_value : Nil, initial_capacity = nil)
+    {% if Nil <= V %}
+      if initial_capacity.is_a?(V) && !initial_capacity.responds_to?(:to_i32)
+        new { initial_capacity }
+      else
+        new(initial_capacity: initial_capacity) { default_value }
+      end
+    {% else %}
+      if initial_capacity.is_a?(V)
+        new { initial_capacity }
+      else
+        new(initial_capacity: initial_capacity)
+      end
+    {% end %}
   end
 
   # Creates a new `SplayTreeMap`, populating it with values from the *Enumerable*
@@ -137,66 +181,101 @@ class SplayTreeMap(K, V)
   # stm["something"] # => "else"
   # stm["xyzzy"]     # => "Unknown"
   # ```
-  def self.new(seed : Enumerable({K, V})? | Iterable({K, V})?, default_value : V)
-    new(seed: seed) { default_value }
+  def self.new(seed : Enumerable({K, V}) | Iterable({K, V}), default_value : V)
+    new(seed) { default_value }
   end
 
-  # This method takes a block that accepts key/value pairs from the tree. It will be
-  # called once for every key/value pair that is pruned from the tree. This could be
-  # used to log items that are eliminate from a cache, or to move eliminated items
-  # into a secondard cache, for example.
+  # :nodoc:
+  def self.new(*, seed _seed : Nil, default_value : V)
+    new { default_value }
+  end
+
+  # Registers a block to receive the key and value of each evicted entry.
+  # The block runs synchronously under the map's lock after the whole batch
+  # has been removed. The first callback exception, if any, is raised after
+  # the rest of the batch has been reported.
   def on_prune(&block : K, V ->)
-    @on_prune = block
+    @lock.synchronize { @on_prune = block }
   end
 
   # Return the current number of key/value pairs in the tree.
-  getter size
-  getter root
-
-  # Get the maximum size of the tree. If set to nil, the size in unbounded.
-  def maxsize
-    @maxsize
+  def size : Int32
+    @lock.synchronize { @size }
   end
 
-  # Set the maximum size of the tree. If set to nil, the size is unbounded.
-  # If the size is set to a value that is less than the current size, an immediate
-  # prune operation will be performed.
-  def maxsize=(value)
-    @maxsize = value.to_u64
+  # Reports whether the last write, capacity change, or prune evicted entries.
+  def was_pruned? : Bool
+    @lock.synchronize { @was_pruned }
+  end
 
-    if mxsz = maxsize
-      while @size > mxsz
-        @lock.synchronize do
-          prune
-        end
+  getter root
+
+  # Returns the maximum size of the tree, or `nil` when unbounded.
+  def maxsize
+    @lock.synchronize { @maxsize }
+  end
+
+  # Sets the maximum size of the tree. CLOCK eviction removes any excess
+  # entries immediately. Set it to `nil` for no limit or `0` to retain no entries.
+  def maxsize=(value) : Nil
+    @lock.synchronize do
+      @maxsize = value.try &.to_u64
+      @was_pruned = false
+      enforce_capacity
+    end
+  end
+
+  # Orders identity-capable keys by `object_id` and compares them by identity.
+  # Other keys retain their value ordering. Returns this map.
+  def compare_by_identity : self
+    @lock.synchronize do
+      unless @compare_by_identity
+        @compare_by_identity = true
+        rehash
       end
     end
+    self
+  end
+
+  # Returns whether keys that expose `object_id` are compared by identity.
+  def compare_by_identity? : Bool
+    @lock.synchronize { @compare_by_identity }
   end
 
   # Compares two SplayTreeMaps. All contained objects must also be comparable,
   # or this method will trigger an exception.
   def <=>(other : SplayTreeMap(L, W)) forall L, W
-    cmp = surface_cmp(other)
-    return cmp unless cmp == 0
+    return 0 if same?(other)
+    return unless typeof(self) == typeof(other)
+    order = size <=> other.size
+    return order unless order == 0
 
-    # OK. They are both SplayTreeMaps with the same type signature and the same
-    # size. Time to compare them for equality.
-
-    me_iter = each
-    other_iter = other.each
-
-    cmp = 0
+    entries = other.to_a
     @lock.synchronize do
-      loop do
-        me_entry = me_iter.next?
-        other_entry = other_iter.next?
-        if me_entry.nil? || other_entry.nil?
-          return 0
-        else
-          cmp = me_entry.as({K, V}) <=> other_entry.as({L, W})
-          return cmp unless cmp == 0
-        end
+      order = @size <=> entries.size
+      return order unless order == 0
+      index = 0
+      each do |key, value|
+        other_key, other_value = entries[index]
+        order = compare_keys(key, other_key)
+        return order unless order == 0
+        order = value <=> other_value
+        return order unless order == 0
+        index += 1
       end
+    end
+    0
+  end
+
+  # Compares key/value pairs for equality, including values without an ordering.
+  def ==(other : SplayTreeMap)
+    return true if same?(other)
+    return false unless size == other.size
+
+    if compare_by_identity? || other.compare_by_identity?
+      to_h == other.to_h
+    else
+      to_a == other.to_a
     end
   end
 
@@ -213,21 +292,12 @@ class SplayTreeMap(K, V)
     result.hash(hasher)
   end
 
-  private def surface_cmp(other)
-    @lock.synchronize do
-      return nil if !other.is_a?(SplayTreeMap) || typeof(self) != typeof(other)
-
-      return -1 if self.size < other.size
-      return 1 if self.size > other.size
-    end
-    0
-  end
-
   # Returns `true` if every entry in `self` exists in *other* with an equal value.
   # An equal-sized identical tree is a subset of itself.
-  def subset_of?(other : SplayTreeMap) : Bool
+  def subset_of?(other : SplayTreeMap | Hash) : Bool
+    return true if other.is_a?(SplayTreeMap) && same?(other)
     return false if other.size < size
-    each do |key, value|
+    to_a.each do |key, value|
       other_value = other.fetch(key) { return false }
       return false unless other_value == value
     end
@@ -235,23 +305,23 @@ class SplayTreeMap(K, V)
   end
 
   # Returns `true` if `self` is a `subset_of?` *other* AND strictly smaller.
-  def proper_subset_of?(other : SplayTreeMap) : Bool
-    return false if other.size <= size
-    each do |key, value|
-      other_value = other.fetch(key) { return false }
-      return false unless other_value == value
+  def proper_subset_of?(other : SplayTreeMap | Hash) : Bool
+    other.size > size && subset_of?(other)
+  end
+
+  # Returns `true` if *other* is a `subset_of?` `self`.
+  def superset_of?(other : SplayTreeMap | Hash) : Bool
+    return false if size < other.size
+    other.to_a.each do |key, value|
+      own_value = fetch(key) { return false }
+      return false unless own_value == value
     end
     true
   end
 
-  # Returns `true` if *other* is a `subset_of?` `self`.
-  def superset_of?(other : SplayTreeMap) : Bool
-    other.subset_of?(self)
-  end
-
   # Returns `true` if *other* is a `proper_subset_of?` `self`.
-  def proper_superset_of?(other : SplayTreeMap) : Bool
-    other.proper_subset_of?(self)
+  def proper_superset_of?(other : SplayTreeMap | Hash) : Bool
+    size > other.size && superset_of?(other)
   end
 
   # Searches for the given *key* in the tree and returns the associated value.
@@ -271,7 +341,7 @@ class SplayTreeMap(K, V)
   # stm = Hash(String, String).new
   # stm["foo"] # raises KeyError
   # ```
-  def [](key : K)
+  def [](key) : V
     (get key).as(V)
   end
 
@@ -286,16 +356,20 @@ class SplayTreeMap(K, V)
   # stm = SplayTreeMap(String, String).new("bar")
   # stm["foo"]? # => nil
   # ```
-  def []?(key : K)
-    get(key: key, raise_exception: false)
+  def []?(key) : V?
+    fetch(key, nil)
   end
 
   # :nodoc:
-  def get(key : K, raise_exception = true) : V?
+  def get(key, raise_exception = true) : V?
     v = get_impl(key)
-    if v == Unk
-      if (block = @block) && key.is_a?(K)
-        block.call(self, key.as(K)).as(V)
+    if v.is_a?(Unk.class)
+      if block = @block
+        if key.is_a?(K)
+          block.call(self, key)
+        elsif raise_exception
+          raise KeyError.new("Invalid key type: expected #{K}, got #{key.class}")
+        end
       else
         raise_exception ? raise KeyError.new("Missing hash key: #{key.inspect}") : nil
       end
@@ -304,14 +378,12 @@ class SplayTreeMap(K, V)
     end
   end
 
-  private def get_impl(key : K)
+  private def get_impl(key)
     @lock.synchronize do
-      return Unk unless @root
-
-      splay(key)
-      if root = @root
-        root.key == key ? root.value : Unk
-      end
+      node = lookup_node(key)
+      return Unk unless node
+      touch(node)
+      node.value
     end
   end
 
@@ -320,34 +392,38 @@ class SplayTreeMap(K, V)
   # ```
   # stm["this"] = "that"
   # ```
-  def []=(key, value)
-    push(key, value)
+  def []=(key : K, value : V) : V
+    store(key, value)
     value
   end
 
   # :nodoc:
   def push(key, value)
-    # This is surprisingly slow. I assume it is due to the overhead
-    # of declaring nodes on the heap. Is there a way to make them work as
-    # structs instead of classes?
     @lock.synchronize do
-      unless @root
-        @root = Node(K, V).new(key.as(K), value.as(V))
-        @size = 1
-        return value
+      was_empty = @size.zero?
+      previous = store(key, value)
+      return previous unless previous.is_a?(Unk.class)
+
+      was_empty ? value : nil
+    end
+  end
+
+  private def store(key : K, value : V)
+    @lock.synchronize do
+      @was_pruned = false
+      node = @iteration_depth.zero? ? splay(key) : find_node(key)
+      if node
+        previous = node.value
+        node.key = key
+        node.value = value
+        touch(node)
+        return previous
       end
 
-      splay(key)
-
+      node = Node(K, V).new(key, value)
+      splay(key) unless @iteration_depth.zero?
       if root = @root
-        cmp = key <=> root.key
-        if cmp == 0
-          old_value = root.value
-          root.value = value
-          return old_value
-        end
-        node = Node(K, V).new(key, value)
-        if cmp == -1
+        if compare_keys(key, root.key) < 0
           node.left = root.left
           node.right = root
           root.left = nil
@@ -356,32 +432,29 @@ class SplayTreeMap(K, V)
           node.left = root
           root.right = nil
         end
+      elsif compare_keys(key, key) != 0
+        raise ArgumentError.new("A SplayTreeMap key must compare equal to itself")
       end
 
       @root = node
-      @size += 1
-
-      if mxsz = maxsize
-        if @size > mxsz
-          prune
-        else
-          @was_pruned = false
-        end
-      end
+      link_entry(node)
+      touch(node)
+      enforce_capacity
     end
 
-    nil
+    Unk
   end
 
-  # Resets the state of the `SplayTreeMap`, clearing all key/value associations.
-  def clear
+  # Clears all key/value associations and returns this map.
+  def clear : self
     @lock.synchronize do
       @was_pruned = false
-      @pcount = 0
       @root = nil
       @size = 0
-      @header = Node(K, V).new(nil, nil)
+      @clock_head = @clock_tail = @clock_hand = nil
+      @access_sequence = @last_prune = 0_u64
     end
+    self
   end
 
   # Returns new `SplayTreeMap` that has all of the `nil` values and their
@@ -393,20 +466,23 @@ class SplayTreeMap(K, V)
   # ```
   def compact
     @lock.synchronize do
-      each_with_object(self.class.new) do |(key, value), memo|
+      # ameba:disable Lint/NotNil
+      result = SplayTreeMap(K, typeof(first_value.not_nil!)).new
+      result.compare_by_identity if @compare_by_identity
+      each_with_object(result) do |(key, value), memo|
         memo[key] = value unless value.nil?
       end
     end
   end
 
-  # Removes all `nil` values from `self`. Returns `nil` if no changes were made.
+  # Removes all `nil` values and returns this map.
   #
   # ```
   # stm = SplayTreeMap.new({"hello" => "world", "foo" => nil})
   # stm.compact! # => {"hello" => "world"}
-  # stm.compact! # => nil
+  # stm.compact! # => {"hello" => "world"}
   # ```
-  def compact!
+  def compact! : self
     reject! { |_key, value| value.nil? }
   end
 
@@ -420,7 +496,7 @@ class SplayTreeMap(K, V)
   # ```
   def delete(key, &)
     value = delete_impl(key)
-    value != Unk ? value : yield key
+    value.is_a?(Unk.class) ? yield(key) : value
   end
 
   # Deletes the key-value pair and returns the value, otherwise returns `nil`.
@@ -430,7 +506,7 @@ class SplayTreeMap(K, V)
   # stm.delete("foo")     # => "bar"
   # stm.fetch("foo", nil) # => nil
   # ```
-  def delete(key)
+  def delete(key) : V?
     delete(key) { nil }
   end
 
@@ -454,13 +530,9 @@ class SplayTreeMap(K, V)
   # Yields to the block (and returns its value) if the tree is empty.
   def shift(&)
     @lock.synchronize do
-      n = @root
-      return yield if n.nil?
-      while left = n.left
-        n = left
-      end
-      key = n.key
-      value = n.value
+      return yield unless node = leftmost_node
+      key = node.key
+      value = node.value
       delete_impl(key)
       {key, value}
     end
@@ -468,27 +540,16 @@ class SplayTreeMap(K, V)
 
   # :nodoc:
   def delete_impl(key)
-    deleted = Unk
     @lock.synchronize do
-      splay(key)
-      if root = @root
-        if key == root.key # The key exists
-          deleted = root.value
-          if root.left.nil?
-            @root = root.right
-          else
-            x = root.right
-            @root = root.left
-            new_root = max
-            # ameba:disable Lint/NotNil
-            splay(new_root.not_nil!)
-            @root.try &.right = x
-          end
-          @size -= 1
-        end
+      if key.is_a?(K)
+        node = splay(key)
+      elsif foreign_node = find_foreign_key(key)
+        node = splay(foreign_node.key)
       end
+      return Unk unless node
+      delete_root(node)
+      node.value
     end
-    deleted
   end
 
   # DEPRECATED: This is just `reject!` by another name. Use that instead.
@@ -558,9 +619,12 @@ class SplayTreeMap(K, V)
   # stm_b.merge!({"baz" => "qux"})
   # stm_a # => {"foo" => "bar"}
   # ```
-  def dup
+  def dup : SplayTreeMap(K, V)
     @lock.synchronize do
-      return SplayTreeMap.new(self)
+      result = SplayTreeMap(K, V).new(@block, initial_capacity: nil)
+      result.compare_by_identity if @compare_by_identity
+      each { |key, value| result[key] = value }
+      result
     end
   end
 
@@ -574,12 +638,14 @@ class SplayTreeMap(K, V)
   # stm_a["x"] # => [1, 2]
   # ```
   def clone : SplayTreeMap(K, V)
-    @lock.synchronize do
-      result = SplayTreeMap(K, V).new
-      each do |k, v|
-        result[k] = v.clone
+    exec_recursive_clone do |clones|
+      @lock.synchronize do
+        result = SplayTreeMap(K, V).new(@block, initial_capacity: nil)
+        result.compare_by_identity if @compare_by_identity
+        clones[object_id] = result.object_id
+        each { |key, value| result[key] = value.clone }
+        result
       end
-      result
     end
   end
 
@@ -598,14 +664,10 @@ class SplayTreeMap(K, V)
   # end
   # ```
   #
-  # The enumeration follows the order the keys were inserted.
+  # Enumeration follows key order. Finish the traversal before inserting or
+  # removing entries from this map.
   def each(& : {K, V} ->) : Nil
-    @lock.synchronize do
-      iter = EntryIterator(K, V).new(self)
-      while !(entry = iter.next).is_a?(Iterator::Stop)
-        yield entry
-      end
-    end
+    each_node { |node| yield({node.key, node.value}) }
   end
 
   # Returns an iterator which can be used to access all of the elements in the tree.
@@ -635,7 +697,7 @@ class SplayTreeMap(K, V)
   # ```
   #
   # The enumeration is in tree order, from smallest to largest.
-  def each_key(&)
+  def each_key(& : K ->)
     each do |key, _value|
       yield key
     end
@@ -669,7 +731,7 @@ class SplayTreeMap(K, V)
   # ```
   #
   # The enumeration is in tree order, from smallest to largest.
-  def each_value(&)
+  def each_value(& : V ->)
     each do |_key, value|
       yield value
     end
@@ -703,8 +765,8 @@ class SplayTreeMap(K, V)
   # stm.empty? # => false
   # ```
   #
-  def empty?
-    @size == 0
+  def empty? : Bool
+    size.zero?
   end
 
   # Returns the value for the key given by *key*, or when not found calls the given block with the key.
@@ -718,7 +780,7 @@ class SplayTreeMap(K, V)
   # ```
   def fetch(key, &)
     value = get_impl(key)
-    value != Unk ? value : yield key
+    value.is_a?(Unk.class) ? yield(key) : value
   end
 
   # Returns the value for the key given by *key*, or when not found the value given by *default*.
@@ -733,34 +795,61 @@ class SplayTreeMap(K, V)
     fetch(key) { default }
   end
 
-  # Obtain a key without splaying. This is much faster than using `#[]` but the
-  # lack of a splay operation means that the accessed value will not move closer
-  # to the root of the tree, which bypasses the normal optimization behavior of
-  # Splay Trees.
+  # Finds a key without rotating the tree. A successful lookup still records
+  # an access for pruning and CLOCK eviction.
   #
   # A KeyError will be raised if the key can not be found in the tree.
   def obtain(key : K) : V
     v = obtain_impl(key)
-    v == Unk ? raise KeyError.new("Missing hash key: #{key.inspect}") : v.as(V)
+    v.is_a?(Unk.class) ? raise KeyError.new("Missing hash key: #{key.inspect}") : v
   end
 
   private def obtain_impl(key : K)
     @lock.synchronize do
-      node = @root
-      return Unk if node.nil?
-
-      loop do
-        return Unk unless node
-        cmp = key <=> node.key
-        if cmp == -1
-          node = node.left
-        elsif cmp == 1
-          node = node.right
-        else
-          return node.value
-        end
-      end
+      return Unk unless node = find_node(key)
+      touch(node)
+      node.value
     end
+  end
+
+  private def lookup_node(key)
+    if key.is_a?(K)
+      # Reading from a block traversal must leave its pending branches intact.
+      @iteration_depth.zero? ? splay(key) : find_node(key)
+    else
+      find_foreign_key(key)
+    end
+  end
+
+  # Hash permits probes of unrelated types. Use their equality semantics
+  # without requiring them to order against the tree's keys.
+  private def find_foreign_key(key)
+    node = @clock_head
+    while node
+      return node if same_key?(node.key, key)
+      node = node.clock_next
+    end
+    nil
+  end
+
+  private def same_key?(left, right) : Bool
+    if @compare_by_identity
+      if left.responds_to?(:object_id)
+        return right.responds_to?(:object_id) && left.object_id == right.object_id
+      end
+      return false if right.responds_to?(:object_id)
+    end
+    left == right
+  end
+
+  private def find_node(key)
+    node = @root
+    while node
+      comparison = compare_keys(key, node.key)
+      return node if comparison == 0
+      node = comparison < 0 ? node.left : node.right
+    end
+    nil
   end
 
   # Return a boolean value indicating whether the given key can be found in the tree.
@@ -772,7 +861,7 @@ class SplayTreeMap(K, V)
   # ```
   #
   def has_key?(key) : Bool
-    get_impl(key) == Unk ? false : true
+    !get_impl(key).is_a?(Unk.class)
   end
 
   # Return a boolean value indicating whether the given value can be found in the tree.
@@ -784,49 +873,51 @@ class SplayTreeMap(K, V)
   # stm.has_value?("4") # => false
   # ```
   #
-  def has_value?(value) : Bool
-    self.each do |_key, val|
-      return true if val == value
+  def has_value?(val) : Bool
+    each do |_key, value|
+      return true if value == val
     end
     false
   end
 
+  # :nodoc:
+  def has_value?(*, value) : Bool
+    has_value?(value)
+  end
+
   # Return the height of the current tree.
-  def height
-    height_recursive(@root)
+  def height : Int32
+    @lock.synchronize do
+      return 0 unless root = @root
+      maximum = 1
+      pending = [{root, 1}]
+      while entry = pending.pop?
+        node, depth = entry
+        maximum = depth if depth > maximum
+        if left = node.left
+          pending << {left, depth + 1}
+        end
+        if right = node.right
+          pending << {right, depth + 1}
+        end
+      end
+      maximum
+    end
   end
 
   # Return the height at which a given key can be found.
   def height(key) : Int32?
-    node = @root
-    return nil if node.nil?
-
-    h = 0
-    loop do
-      return nil unless node
-      cmp = key <=> node.key
-      if cmp == -1
-        h += 1
-        node = node.left
-      elsif cmp == 1
-        h += 1
-        node = node.right
-      else
-        return h
+    @lock.synchronize do
+      node = @root
+      depth = 0
+      while node
+        comparison = compare_keys(key, node.key)
+        return depth if comparison == 0
+        node = comparison < 0 ? node.left : node.right
+        depth += 1
       end
     end
-  end
-
-  # Recursively determine height
-  private def height_recursive(node : Node?)
-    if node
-      left_height = 1 + height_recursive(node.left)
-      right_height = 1 + height_recursive(node.right)
-
-      left_height > right_height ? left_height : right_height
-    else
-      0
-    end
+    nil
   end
 
   # Returns a key with the given *value*, else yields *value* with the given block.
@@ -851,7 +942,7 @@ class SplayTreeMap(K, V)
   # stm.key_for("qux")    # => "baz"
   # stm.key_for("foobar") # raises KeyError
   # ```
-  def key_for(value)
+  def key_for(value) : K
     key_for(value) { raise KeyError.new "Missing key for value: #{value}" }
   end
 
@@ -863,60 +954,37 @@ class SplayTreeMap(K, V)
   # stm.key_for?("qux")    # => "baz"
   # stm.key_for?("foobar") # => nil
   # ```
-  def key_for?(value)
+  def key_for?(value) : K?
     key_for(value) { nil }
   end
 
   # Returns the last key/value pair in the tree.
   def last
-    return nil unless @root
-
-    n = @root
-    while n && n.right
-      n = n.right
+    @lock.synchronize do
+      if node = rightmost_node
+        {node.key, node.value}
+      end
     end
-
-    {n.try &.key, n.try &.value}
   end
 
   # Returns the largest key in the tree. Raises if the tree is empty.
   def last_key : K
-    n = @root
-    raise "Can't get last key of empty SplayTreeMap" if n.nil?
-    while right = n.right
-      n = right
-    end
-    n.key
+    @lock.synchronize { (rightmost_node || raise "Can't get last key of empty SplayTreeMap").key }
   end
 
   # Returns the largest key in the tree, or `nil` if the tree is empty.
   def last_key? : K?
-    n = @root
-    return nil if n.nil?
-    while right = n.right
-      n = right
-    end
-    n.key
+    @lock.synchronize { rightmost_node.try &.key }
   end
 
   # Returns the value at the largest key in the tree. Raises if the tree is empty.
   def last_value : V
-    n = @root
-    raise "Can't get last value of empty SplayTreeMap" if n.nil?
-    while right = n.right
-      n = right
-    end
-    n.value
+    @lock.synchronize { (rightmost_node || raise "Can't get last value of empty SplayTreeMap").value }
   end
 
   # Returns the value at the largest key in the tree, or `nil` if the tree is empty.
   def last_value? : V?
-    n = @root
-    return nil if n.nil?
-    while right = n.right
-      n = right
-    end
-    n.value
+    @lock.synchronize { rightmost_node.try &.value }
   end
 
   # Returns an array of all keys in the tree.
@@ -936,39 +1004,26 @@ class SplayTreeMap(K, V)
 
   # Returns the largest key in the tree.
   def max
-    return nil unless @root
-
-    n = @root
-    while n && n.right
-      n = n.right
-    end
-
-    n.try &.key
+    last_key?
   end
 
   # Returns the largest key equal to or less than the provided limit argument.
   # Returns nil if the SplayTreeMap is empty.
   def max(limit)
-    return nil unless @root
-
-    n = @root
-    while n
-      cmp = limit <=> n.key
-      if cmp == 0
-        return n.key
-      elsif cmp == -1
-        n = n.left
-      else
-        if right = n.right
-          if limit < right.key
-            return n.key
-          else
-            n = n.right
-          end
+    @lock.synchronize do
+      node = @root
+      candidate = nil
+      while node
+        comparison = compare_keys(limit, node.key)
+        return node.key if comparison == 0
+        if comparison < 0
+          node = node.left
         else
-          return n.key
+          candidate = node.key
+          node = node.right
         end
       end
+      candidate
     end
   end
 
@@ -1006,7 +1061,24 @@ class SplayTreeMap(K, V)
   # stm[7] # => 343
   #
   def merge!(other : T) forall T
-    self.merge!(other) { |_key, _value1, value2| value2 }
+    merge!(other) { |_key, _value1, value2| value2 }
+  end
+
+  # :ditto:
+  def merge!(other : SplayTreeMap, &)
+    merge!(other.to_a) { |key, current, incoming| yield key, current, incoming }
+  end
+
+  # Adds the entries of a hash, replacing any existing values.
+  def merge!(other : Hash) : self
+    other.each { |key, value| self[key] = value }
+    self
+  end
+
+  # :ditto:
+  def merge!(other : SplayTreeMap) : self
+    return self if same?(other)
+    merge!(other.to_a) { |_key, _current, incoming| incoming }
   end
 
   # Adds the contents of *other* to this `SplayTreeMap`.
@@ -1017,11 +1089,7 @@ class SplayTreeMap(K, V)
 
   def merge!(other : Enumerable({L, W}), &) forall L, W
     other.each do |k, v|
-      if self.has_key?(k)
-        self[k] = yield(k, self[k], v)
-      else
-        self[k] = v
-      end
+      merge_entry(k, v) { |current| yield k, current, v }
     end
 
     self
@@ -1029,11 +1097,7 @@ class SplayTreeMap(K, V)
 
   def merge!(other : Enumerable(L), &) forall L
     other.each do |k|
-      if self.has_key?(k)
-        self[k] = yield(k, self[k], k)
-      else
-        self[k] = k
-      end
+      merge_entry(k, k) { |current| yield k, current, k }
     end
 
     self
@@ -1048,14 +1112,17 @@ class SplayTreeMap(K, V)
         v = args[0][-1]
       end
 
-      if self.has_key?(k)
-        self[k] = yield(k, self[k], v)
-      else
-        self[k] = v
-      end
+      merge_entry(k, v) { |current| yield k, current, v }
     end
 
     self
+  end
+
+  private def merge_entry(key, value, &)
+    @lock.synchronize do
+      current = get_impl(key)
+      store(key, current.is_a?(Unk.class) ? value : yield current)
+    end
   end
 
   # Returns a new `SplayTreeMap` with the keys and values of this tree and *other* combined.
@@ -1068,139 +1135,128 @@ class SplayTreeMap(K, V)
   # stm                         # => {"foo" => "bar"}
   # ```
   def merge(other : Enumerable({L, W})) forall L, W
-    stm = SplayTreeMap(K | L, V | W).new(self)
+    stm = copy_entries(SplayTreeMap(K | L, V | W).new)
     stm.merge! other
     stm
   end
 
-  def merge(other : Enumerable({L, W}), & : K, V, W -> V | W) forall L, W
-    stm = SplayTreeMap(K | L, V | W).new(self)
+  # Passes the incoming key and both values to the block for each shared key.
+  def merge(other : Hash(L, W) | SplayTreeMap(L, W), & : L, V, W -> V | W) forall L, W
+    originals = to_h
+    stm = SplayTreeMap(K | L, V | W).new
+    stm.compare_by_identity if originals.compare_by_identity?
+    stm.merge!(originals)
+    source = other.is_a?(SplayTreeMap) ? other.to_a : other
+    source.each do |key, incoming|
+      current = originals.fetch(key) { Unk }
+      stm[key] = current.is_a?(Unk.class) ? incoming : yield(key, current, incoming)
+    end
+    stm
+  end
+
+  def merge(other : Enumerable({L, W}), & : L, V | W, W -> V | W) forall L, W
+    stm = copy_entries(SplayTreeMap(K | L, V | W).new)
     stm.merge!(other) { |k, v1, v2| yield k, v1, v2 }
     stm
   end
 
   def merge(other : Enumerable(L)) forall L
-    stm = SplayTreeMap(K | L, V | L).new(self)
+    stm = copy_entries(SplayTreeMap(K | L, V | L).new)
     stm.merge! other
     stm
   end
 
-  def merge(other : Enumerable({L}), & : K, V, W -> V | W) forall L
-    stm = SplayTreeMap(K | L, V | L).new(self)
+  def merge(other : Enumerable(L), & : L, V | L, L -> V | L) forall L
+    stm = copy_entries(SplayTreeMap(K | L, V | L).new)
     stm.merge!(other) { |k, v1, v2| yield k, v1, v2 }
     stm
   end
 
   def merge(other : Enumerable(A({L, W}))) forall A, L, W
-    stm = SplayTreeMap(K | L, V | W).new(self)
+    stm = copy_entries(SplayTreeMap(K | L, V | W).new)
     stm.merge! other
     stm
   end
 
-  def merge(other : Enumerable(A({L, W})), & : K, V, W -> V | W) forall A, L, W
-    stm = SplayTreeMap(K | L, V | W).new(self)
+  def merge(other : Enumerable(A({L, W})), & : L, V | W, W -> V | W) forall A, L, W
+    stm = copy_entries(SplayTreeMap(K | L, V | W).new)
     stm.merge!(other) { |k, v1, v2| yield k, v1, v2 }
     stm
   end
 
+  private def copy_entries(result)
+    @lock.synchronize do
+      result.compare_by_identity if @compare_by_identity
+      each { |key, value| result[key] = value }
+    end
+    result
+  end
+
   # Returns the smallest key in the tree.
   def min
-    return nil unless @root
-
-    n = @root
-    while n && n.left
-      n = n.left
-    end
-
-    n.try &.key
+    first_key?
   end
 
   # Returns the smallest key equal to or greater than the provided limit argument.
   # Returns nil if the SplayTreeMap is empty.
 
   def min(limit)
-    return nil unless @root
-
-    n = @root
-    while n
-      cmp = limit <=> n.key
-      if cmp == 0
-        return n.key
-      elsif cmp == -1
-        if left = n.left
-          if limit > left.key
-            return n.key
-          else
-            n = n.left
-          end
+    @lock.synchronize do
+      node = @root
+      candidate = nil
+      while node
+        comparison = compare_keys(limit, node.key)
+        return node.key if comparison == 0
+        if comparison > 0
+          node = node.right
         else
-          return n.key
+          candidate = node.key
+          node = node.left
         end
-      else
-        n = n.right
       end
+      candidate
     end
   end
 
   # Returns the smallest key in the tree. Raises if the tree is empty.
   def first_key : K
-    n = @root
-    raise "Can't get first key of empty SplayTreeMap" if n.nil?
-    while left = n.left
-      n = left
-    end
-    n.key
+    @lock.synchronize { (leftmost_node || raise "Can't get first key of empty SplayTreeMap").key }
   end
 
   # Returns the smallest key in the tree, or `nil` if the tree is empty.
   def first_key? : K?
-    n = @root
-    return nil if n.nil?
-    while left = n.left
-      n = left
-    end
-    n.key
+    @lock.synchronize { leftmost_node.try &.key }
   end
 
   # Returns the value at the smallest key in the tree. Raises if the tree is empty.
   def first_value : V
-    n = @root
-    raise "Can't get first value of empty SplayTreeMap" if n.nil?
-    while left = n.left
-      n = left
-    end
-    n.value
+    @lock.synchronize { (leftmost_node || raise "Can't get first value of empty SplayTreeMap").value }
   end
 
   # Returns the value at the smallest key in the tree, or `nil` if the tree is empty.
   def first_value? : V?
-    n = @root
-    return nil if n.nil?
-    while left = n.left
-      n = left
-    end
-    n.value
+    @lock.synchronize { leftmost_node.try &.value }
   end
 
-  # This will remove all of the leaves at the end of the tree branches.
-  # That is, every node that does not have any children. This will tend
-  # to remove the least used elements from the tree.
-  # This function is expensive, as implemented, as it must walk every
-  # node in the tree.
-  def prune
-    @was_pruned = false
-    return if @root.nil?
-
-    @was_pruned = true
-    @pcount = 0
-    height_limit = height / 2
-
+  # Removes the leaves that have had no successful keyed lookup or write since the
+  # preceding call to `prune`. The first call on a populated map sets the baseline.
+  # Nodes that become leaves during this pass are considered on the next pass.
+  def prune : Nil
     @lock.synchronize do
-      # Is it better to do an if root = @root.... and then raise an exception if root is nil?
-      # ameba:disable Lint/NotNil
-      descend_from(@root.not_nil!, height_limit)
-      # ameba:disable Lint/NotNil
-      splay(@root.not_nil!.key)
+      previous_prune = @last_prune
+      @last_prune = @access_sequence
+      @was_pruned = false
+      return if previous_prune == 0 || !(root = @root)
+
+      callback = @on_prune
+      removed = [] of {K, V} if callback
+      if root.terminal? && root.last_touch <= previous_prune
+        @root = nil
+        record_pruned(root, removed)
+      else
+        prune_children(root, previous_prune, removed)
+      end
+      notify_pruned(callback, removed)
     end
   end
 
@@ -1213,7 +1269,7 @@ class SplayTreeMap(K, V)
       pairs = [] of {K, V}
       each { |k, v| pairs << {k, v} }
       clear
-      pairs.each { |(k, v)| push(k, v) }
+      pairs.each { |(k, v)| store(k, v) }
     end
   end
 
@@ -1229,8 +1285,8 @@ class SplayTreeMap(K, V)
   # stm.put(2, "two") { |key| key.to_s } # => "2"
   # ```
   def put(key : K, value : V, &)
-    old_value = push(key, value)
-    old_value || yield key
+    old_value = store(key, value)
+    old_value.is_a?(Unk.class) ? yield(key) : old_value
   end
 
   # Sets the value of *key* to *value* unless an entry for *key* already exists.
@@ -1258,12 +1314,12 @@ class SplayTreeMap(K, V)
   def put_if_absent(key : K, & : K -> V) : V
     @lock.synchronize do
       existing = get_impl(key)
-      if existing == Unk
+      if existing.is_a?(Unk.class)
         new_value = yield key
-        push(key, new_value)
+        store(key, new_value)
         new_value
       else
-        existing.as(V)
+        existing
       end
     end
   end
@@ -1285,13 +1341,12 @@ class SplayTreeMap(K, V)
   def update(key : K, & : V -> V) : V
     @lock.synchronize do
       existing = get_impl(key)
-      if existing != Unk
-        old = existing.as(V)
-        push(key, yield old)
-        old
+      if !existing.is_a?(Unk.class)
+        store(key, yield existing)
+        existing
       elsif block = @block
         default_value = block.call(self, key).as(V)
-        push(key, yield default_value)
+        store(key, yield default_value)
         default_value
       else
         raise KeyError.new "Missing hash key: #{key.inspect}"
@@ -1305,9 +1360,11 @@ class SplayTreeMap(K, V)
   # stm.reject { |k, v| k > "a" } # => {"a" => 100}
   # stm.reject { |k, v| v < 200 } # => {"b" => 200, "c" => 300}
   # ```
-  def reject(& : K, V -> _)
+  def reject(& : K, V -> _) : SplayTreeMap(K, V)
     @lock.synchronize do
-      each_with_object(SplayTreeMap(K, V).new) do |(k, v), memo|
+      result = SplayTreeMap(K, V).new
+      result.compare_by_identity if @compare_by_identity
+      each_with_object(result) do |(k, v), memo|
         memo[k] = v unless yield k, v
       end
     end
@@ -1319,12 +1376,9 @@ class SplayTreeMap(K, V)
   # h = {"a" => 1, "b" => 2, "c" => 3, "d" => 4}.reject("a", "c")
   # h # => {"b" => 2, "d" => 4}
   # ```
-  def reject(keys : Array | Tuple)
-    @lock.synchronize do
-      stm = dup
-      keys.each { |k| stm.delete(k) }
-      return stm
-    end
+  def reject(keys : Enumerable) : SplayTreeMap(K, V)
+    key_set = keys.to_set
+    reject { |key, _value| key_set.includes?(key) }
   end
 
   # Returns a new `SplayTreeMap` with the given keys removed.
@@ -1337,10 +1391,9 @@ class SplayTreeMap(K, V)
   end
 
   # Equivalent to `SplayTreeMap#reject`, but modifies the current object rather than
-  # returning a new one. Returns `nil` if no changes were made.
-  def reject!(& : K, V -> _)
+  # returning a new one. Returns this map.
+  def reject!(& : K, V -> _) : self
     @lock.synchronize do
-      num_entries = size
       keys_to_delete = [] of K
       each do |key, value|
         keys_to_delete << key if yield(key, value)
@@ -1348,8 +1401,8 @@ class SplayTreeMap(K, V)
       keys_to_delete.each do |key|
         delete(key)
       end
-      num_entries == size ? nil : self
     end
+    self
   end
 
   # Removes a list of keys out of the tree.
@@ -1358,9 +1411,10 @@ class SplayTreeMap(K, V)
   # h = {"a" => 1, "b" => 2, "c" => 3, "d" => 4}.reject!("a", "c")
   # h # => {"b" => 2, "d" => 4}
   # ```
-  def reject!(keys : Array | Tuple)
+  def reject!(keys : Enumerable) : self
+    key_list = keys.is_a?(Iterator) ? keys.to_a : keys
     @lock.synchronize do
-      keys.each { |k| delete(k) }
+      key_list.each { |k| delete(k) }
     end
     self
   end
@@ -1380,7 +1434,7 @@ class SplayTreeMap(K, V)
   # h.select { |k, v| k > "a" } # => {"b" => 200, "c" => 300}
   # h.select { |k, v| v < 200 } # => {"a" => 100}
   # ```
-  def select(& : K, V -> _)
+  def select(& : K, V -> _) : SplayTreeMap(K, V)
     reject { |k, v| !yield(k, v) }
   end
 
@@ -1391,10 +1445,17 @@ class SplayTreeMap(K, V)
   # SplayTreeMap.new({"a" => 1, "b" => 2, "c" => 3, "d" => 4}).select("a", "c")   # => {"a" => 1, "c" => 3}
   # SplayTreeMap.new({"a" => 1, "b" => 2, "c" => 3, "d" => 4}).select(["a", "c"]) # => {"a" => 1, "c" => 3}
   # ```
-  def select(keys : Array | Tuple)
+  def select(keys : Enumerable) : SplayTreeMap(K, V)
     stm = SplayTreeMap(K, V).new
+    key_list = keys.is_a?(Iterator) ? keys.to_a : keys
     @lock.synchronize do
-      keys.each { |k| k = k.as(K); stm[k] = obtain(k) if has_key?(k) }
+      stm.compare_by_identity if @compare_by_identity
+      key_list.each do |key|
+        if node = lookup_node(key)
+          touch(node)
+          stm[node.key] = node.value
+        end
+      end
     end
     stm
   end
@@ -1404,8 +1465,8 @@ class SplayTreeMap(K, V)
     self.select(keys)
   end
 
-  # Equivalent to `Hash#select` but makes modification on the current object rather that returning a new one. Returns `nil` if no changes were made
-  def select!(& : K, V -> _)
+  # Keeps entries for which the block is truthy and returns this map.
+  def select!(& : K, V -> _) : self
     reject! { |k, v| !yield(k, v) }
   end
 
@@ -1418,9 +1479,14 @@ class SplayTreeMap(K, V)
   # h1 == h2 == h3 # => true
   # h1             # => {"a" => 1, "c" => 3}
   # ```
-  def select!(keys : Array | Tuple)
-    each { |key, _value| delete(key) unless keys.includes?(key) }
-    self
+  def select!(keys : Indexable) : self
+    reject! { |key, _value| !keys.includes?(key) }
+  end
+
+  # :ditto:
+  def select!(keys : Enumerable) : self
+    key_set = keys.to_set
+    reject! { |key, _value| !key_set.includes?(key) }
   end
 
   # :ditto:
@@ -1436,7 +1502,7 @@ class SplayTreeMap(K, V)
   # stm2 = SplayTreeMap.new(ary)
   # stm == stm2 # => true
   # ```
-  def to_a
+  def to_a : Array({K, V})
     a = Array({K, V}).new
     each { |k, v| a << {k, v} }
     a
@@ -1462,26 +1528,37 @@ class SplayTreeMap(K, V)
   # h = stm.to_h # => {"baz" => "qux", "foo" => "bar"}
   # ```
   def to_h
-    h = Hash(K, V).new
-    each { |k, v| h[k] = v }
-    h
+    @lock.synchronize do
+      h = Hash(K, V).new(initial_capacity: @size)
+      h.compare_by_identity if @compare_by_identity
+      each { |k, v| h[k] = v }
+      h
+    end
   end
 
   # Transform the `SplayTreeMap` into a `String` representation.
   def to_s(io : IO) : Nil
-    final = self.size
-    count = 0
-    io << String.build do |buff|
-      buff << "{ "
-      self.each do |k, v|
-        count += 1
-        buff << k.inspect
-        buff << " => "
-        buff << v.inspect
-        buff << ", " if count < final
+    executed = exec_recursive(:to_s) do
+      @lock.synchronize do
+        padded = case first_key?
+                 when Hash, SplayTreeMap, Tuple, NamedTuple then true
+                 else                                            false
+                 end
+        io << '{'
+        io << ' ' if padded
+        separator = ""
+        each do |key, value|
+          io << separator
+          key.inspect(io)
+          io << " => "
+          value.inspect(io)
+          separator = ", "
+        end
+        io << ' ' if padded
+        io << '}'
       end
-      buff << " }"
     end
+    io << "{...}" unless executed
   end
 
   # Same output as `#to_s(io)`. Provided explicitly for parity with `Hash`.
@@ -1489,19 +1566,21 @@ class SplayTreeMap(K, V)
     to_s(io)
   end
 
-  # Renders the tree using `PrettyPrint` in the same shape as `Hash`:
-  # `{ key => value, key => value }` with `pp.group` and `pp.breakable` for wrapping.
+  # Renders the tree with `PrettyPrint`, using the map's key order.
   def pretty_print(pp) : Nil
-    pp.list("{", self, "}") do |key, value|
-      pp.group do
-        key.pretty_print(pp)
-        pp.text " =>"
-        pp.nest do
-          pp.breakable
-          value.pretty_print(pp)
+    executed = exec_recursive(:pretty_print) do
+      pp.list("{", self, "}") do |key, value|
+        pp.group do
+          key.pretty_print(pp)
+          pp.text " =>"
+          pp.nest do
+            pp.breakable
+            value.pretty_print(pp)
+          end
         end
       end
     end
+    pp.text "{...}" unless executed
   end
 
   # Returns a new `SplayTreeMap` with all of the key/value pairs converted using
@@ -1544,12 +1623,10 @@ class SplayTreeMap(K, V)
   # ```
   def transform_keys!(& : K, V -> K) : self
     @lock.synchronize do
-      pairs = [] of {K, V}
-      each { |k, v| pairs << {k, v} }
+      pairs = to_a { |(key, value)| {yield(key, value), value} }
       clear
       pairs.each do |(k, v)|
-        new_key = yield(k, v).as(K)
-        push(new_key, v)
+        store(k, v)
       end
     end
     self
@@ -1564,8 +1641,12 @@ class SplayTreeMap(K, V)
   # stm.transform_values { |value, key| "#{key}#{value}" } # => {:a => "a1", :b => "b2", :c => "c3"}
   # ```
   def transform_values(& : V, K -> V2) forall V2
-    each_with_object(SplayTreeMap(K, V2).new) do |(key, value), memo|
-      memo[key] = yield(value, key)
+    @lock.synchronize do
+      result = SplayTreeMap(K, V2).new
+      result.compare_by_identity if @compare_by_identity
+      each_with_object(result) do |(key, value), memo|
+        memo[key] = yield(value, key)
+      end
     end
   end
 
@@ -1577,9 +1658,10 @@ class SplayTreeMap(K, V)
   # stm.transform_values! { |value, key| value + key.to_s.bytesize }
   # stm # => {:a => 2, :b => 3, :c => 4}
   # ```
-  def transform_values!(&blk : V, K -> V) : self
-    @lock.synchronize do
-      transform_each_node(@root, &blk)
+  def transform_values!(& : V, K -> V) : self
+    each_node do |node|
+      node.value = yield node.value, node.key
+      touch(node)
     end
     self
   end
@@ -1650,125 +1732,276 @@ class SplayTreeMap(K, V)
     stm
   end
 
-  # This will recursively walk the whole tree, calling the given block for each node.
-  private def each_descend_from(node, &blk : K, V ->)
-    return if node.nil?
-
-    each_descend_from(node.left, &blk) if !node.left.nil?
-    yield(node.key, node.value)
-    each_descend_from(node.right, &blk) if !node.right.nil?
-  end
-
-  # Walks the tree in-order, yielding (value, key) for each Node and writing
-  # the block return value back as the node's value. Used by transform_values!.
-  private def transform_each_node(node : Node(K, V)?, &blk : V, K -> V) : Nil
-    return if node.nil?
-    transform_each_node(node.left, &blk) if node.left
-    node.value = yield node.value, node.key
-    transform_each_node(node.right, &blk) if node.right
-  end
-
-  private def descend_from(node, height_limit, current_height = 0)
-    return if node.nil?
-    current_height += 1
-
-    n = node.left
-    if n && !n.terminal?
-      descend_from(n, height_limit, current_height)
-    else
-      prune_from(node) if current_height > height_limit
+  private def leftmost_node
+    node = @root
+    while node && (child = node.left)
+      node = child
     end
-
-    descend_from(node.right, height_limit, current_height) if node.right
+    node
   end
 
-  private def prune_from(node)
-    return if node.nil?
-    n = node.left
-    if n && n.terminal?
-      if @on_prune && (blk = @on_prune)
-        blk.call(n.key, n.value)
-      end
-      node.left = nil
-      @size -= 1
+  private def rightmost_node
+    node = @root
+    while node && (child = node.right)
+      node = child
     end
-
-    n = node.right
-    if n && n.terminal?
-      if @on_prune && (blk = @on_prune)
-        blk.call(n.key, n.value)
-      end
-      node.right = nil
-      @size -= 1
-    end
+    node
   end
 
-  # Moves key to the root, updating the structure in each step.
-  private def splay(key : K)
-    return nil if key.nil?
-
-    l, r = @header, @header
-    t = @root
-    @header.left, @header.right = nil, nil
-
-    loop do
-      if t
-        if (key <=> t.key) == -1
-          tl = t.left
-          break unless tl
-          if (key <=> tl.key) == -1
-            y = tl
-            t.left = y.right
-            y.right = t
-            t = y
-            break unless t.left
-          end
-          r.left = t
-          r = t
-          t = t.left
-        elsif (key <=> t.key) == 1
-          tr = t.right
-          break unless tr
-          if (key <=> tr.key) == 1
-            y = tr
-            t.right = y.left
-            y.left = t
-            t = y
-            break unless t.right
-          end
-          l.right = t
-          l = t
-          t = t.right
-        else
-          break
+  private def each_node(&) : Nil
+    @lock.synchronize do
+      @iteration_depth += 1
+      begin
+        iterator = EntryIterator(K, V).new(self)
+        while node = iterator.next_node?
+          yield node
         end
-      else
-        break
+      ensure
+        @iteration_depth -= 1
       end
     end
+  end
 
-    if t
-      l.right, r.left = t.left, t.right
-      t.left, t.right = @header.right, @header.left
-      @root = t
+  private def prune_children(root, cutoff, removed) : Nil
+    pending = [root]
+    while node = pending.pop?
+      if left = node.left
+        if !left.terminal?
+          pending << left
+        elsif left.last_touch <= cutoff
+          node.left = nil
+          record_pruned(left, removed)
+        end
+      end
+      if right = node.right
+        if !right.terminal?
+          pending << right
+        elsif right.last_touch <= cutoff
+          node.right = nil
+          record_pruned(right, removed)
+        end
+      end
     end
+  end
+
+  private def touch(node : Node(K, V)) : Nil
+    @access_sequence += 1
+    node.last_touch = @access_sequence
+    node.referenced = true
+  end
+
+  # The CLOCK hand wraps from the tail to the head. Rotations leave this list
+  # intact, and storing both links lets ordinary deletions unlink in O(1).
+  private def link_entry(node : Node(K, V)) : Nil
+    if tail = @clock_tail
+      tail.clock_next = node
+      node.clock_previous = tail
+    else
+      @clock_head = @clock_hand = node
+    end
+    @clock_tail = node
+    @size += 1
+  end
+
+  private def unlink_entry(node : Node(K, V)) : Nil
+    previous = node.clock_previous
+    following = node.clock_next
+    if previous
+      previous.clock_next = following
+    else
+      @clock_head = following
+    end
+    if following
+      following.clock_previous = previous
+    else
+      @clock_tail = previous
+    end
+    if (hand = @clock_hand) && hand.same?(node)
+      @clock_hand = following || @clock_head
+    end
+    node.clock_previous = node.clock_next = nil
+    @size -= 1
+  end
+
+  private def enforce_capacity : Nil
+    return unless (limit = @maxsize) && @size > limit
+
+    callback = @on_prune
+    removed = [] of {K, V} if callback
+    while @size > limit
+      victim = clock_victim
+      node = splay(victim.key)
+      unless node && node.same?(victim)
+        raise ArgumentError.new("Cached key order changed; call rehash after modifying keys")
+      end
+
+      delete_root(node)
+      @was_pruned = true
+      removed.try &.<<({node.key, node.value})
+    end
+    notify_pruned(callback, removed)
+  end
+
+  private def clock_victim : Node(K, V)
+    while node = @clock_hand
+      return node unless node.referenced?
+
+      node.referenced = false
+      @clock_hand = node.clock_next || @clock_head
+    end
+    raise "CLOCK has no entries to evict"
+  end
+
+  private def record_pruned(node, removed) : Nil
+    unlink_entry(node)
+    @was_pruned = true
+    removed.try &.<<({node.key, node.value})
+  end
+
+  private def notify_pruned(callback, removed) : Nil
+    return unless callback && removed
+
+    error = nil
+    removed.each do |key, value|
+      callback.call(key, value)
+    rescue ex
+      error ||= ex
+    end
+    raise error if error
+  end
+
+  private def delete_root(node : Node(K, V)) : Nil
+    @root = join_subtrees(node.left, node.right)
+    node.left = node.right = nil
+    unlink_entry(node)
+  end
+
+  # Splay the rightmost node of the left subtree and attach the right subtree
+  # to it. Following right links avoids a second search and key comparisons.
+  private def join_subtrees(left, right)
+    return right unless node = left
+
+    tail = @header
+    while child = node.right
+      node.right = child.left
+      child.left = node
+      node = child
+      break unless following = node.right
+      tail.right = node
+      tail = node
+      node = following
+    end
+    tail.right = node.left
+    node.left = @header.right
+    node.right = right
+    @header.right = nil
+    node
+  end
+
+  private def compare_keys(left, right)
+    if @compare_by_identity
+      if left.responds_to?(:object_id)
+        return right.responds_to?(:object_id) ? left.object_id <=> right.object_id : 1
+      end
+      return -1 if right.responds_to?(:object_id)
+    end
+
+    return right.nil? ? 0 : -1 if left.nil?
+    return 1 if right.nil?
+    compare_key_values(left, right)
+  end
+
+  private def compare_key_values(left, right)
+    if left.is_a?(Number::Primitive) && right.is_a?(Number::Primitive)
+      return left <=> right || raise ArgumentError.new("SplayTreeMap keys must be comparable")
+    end
+
+    {% if K.union? %}
+      # Resolve members through K to keep file-private key types in scope.
+      members = uninitialized K::T
+      {% for type, index in K.union_types %}
+        if left.is_a?(typeof(members[{{ index }}])) && right.is_a?(typeof(members[{{ index }}]))
+          return compare_same_key_type(left, right)
+        end
+      {% end %}
+    {% else %}
+      if left.is_a?(K) && right.is_a?(K)
+        return compare_same_key_type(left, right)
+      end
+    {% end %}
+    key_type_name(left) <=> key_type_name(right)
+  end
+
+  private def key_type_name(key)
+    key.is_a?(Number::Primitive) ? "Number::Primitive" : key.class.name
+  end
+
+  private def compare_same_key_type(left, right)
+    if left.is_a?(Bool) && right.is_a?(Bool)
+      return (left ? 1 : 0) <=> (right ? 1 : 0)
+    end
+
+    if left.responds_to?(:<=>)
+      comparison = left <=> right
+      return comparison if comparison
+    end
+    raise ArgumentError.new("SplayTreeMap keys must be comparable")
+  end
+
+  # Move the matching node, or the last node on a missed search, to the root.
+  private def splay(key)
+    return unless node = @root
+    left_tail = right_tail = @header
+
+    begin
+      loop do
+        comparison = compare_keys(key, node.key)
+        if comparison < 0
+          break unless left = node.left
+          if compare_keys(key, left.key) < 0
+            node.left = left.right
+            left.right = node
+            node = left
+            break unless left = node.left
+          end
+          right_tail.left = node
+          right_tail = node
+          node = left
+        elsif comparison > 0
+          break unless right = node.right
+          if compare_keys(key, right.key) > 0
+            node.right = right.left
+            right.left = node
+            node = right
+            break unless right = node.right
+          end
+          left_tail.right = node
+          left_tail = node
+          node = right
+        else
+          return node
+        end
+      end
+    ensure
+      # Reassemble even when a user-defined comparison raises.
+      left_tail.right, right_tail.left = node.left, node.right
+      node.left, node.right = @header.right, @header.left
+      @header.left = @header.right = nil
+      @root = node
+    end
+    nil
   end
 
   private module BaseIterator
-    def initialize(@tree)
-      pull_lefts_from @tree.root
+    def initialize(tree)
+      pull_lefts_from tree.root
     end
 
-    def base_next(&)
-      return stop if @stack.empty?
-
-      next_node_to_return = @stack.pop
-      next_node_to_return_right = next_node_to_return.right
-      if !next_node_to_return_right.nil?
-        pull_lefts_from next_node_to_return_right
+    def next_node?
+      if node = @stack.pop?
+        pull_lefts_from node.right
       end
-
-      yield next_node_to_return
+      node
     end
 
     def pull_lefts_from(node)
@@ -1789,42 +2022,37 @@ class SplayTreeMap(K, V)
     include Iterator({K, V})
 
     @stack : Array(Node(K, V)) = [] of Node(K, V)
-    @tree : SplayTreeMap(K, V)
-    @node : Node(K, V)?
 
     def next
-      base_next { |entry| {entry.key, entry.value} }
+      next? || stop
     end
 
     def next? : {K, V}?
-      retval = base_next { |entry| {entry.key, entry.value} }
-      retval.is_a?(Iterator::Stop) ? nil : retval
+      if node = next_node?
+        {node.key, node.value}
+      end
     end
   end
 
   private class KeyIterator(K, V)
     include BaseIterator
-    include Iterator({K, V})
+    include Iterator(K)
 
     @stack : Array(Node(K, V)) = [] of Node(K, V)
-    @tree : SplayTreeMap(K, V)
-    @node : Node(K, V)?
 
     def next
-      base_next &.key
+      (node = next_node?) ? node.key : stop
     end
   end
 
   private class ValueIterator(K, V)
     include BaseIterator
-    include Iterator({K, V})
+    include Iterator(V)
 
     @stack : Array(Node(K, V)) = [] of Node(K, V)
-    @tree : SplayTreeMap(K, V)
-    @node : Node(K, V)?
 
     def next
-      base_next &.value
+      (node = next_node?) ? node.value : stop
     end
   end
 
@@ -1832,6 +2060,10 @@ class SplayTreeMap(K, V)
     include Comparable(Node(K, V))
     property left : Node(K, V)?
     property right : Node(K, V)?
+    property clock_previous : Node(K, V)?
+    property clock_next : Node(K, V)?
+    property last_touch : UInt64 = 0
+    property? referenced : Bool = false
 
     def initialize(@key : K?, @value : V?, @left = nil, @right = nil)
     end
@@ -1842,8 +2074,8 @@ class SplayTreeMap(K, V)
 
     # Enforce type of node properties (key & value)
     macro node_prop(prop, type)
-      def {{prop}}; @{{prop}}.as({{type}}); end
-      def {{prop}}=(@{{prop}} : {{type}}); end
+      def {{ prop }}; @{{ prop }}.as({{ type }}); end
+      def {{ prop }}=(@{{ prop }} : {{ type }}); end
     end
 
     node_prop key, K
